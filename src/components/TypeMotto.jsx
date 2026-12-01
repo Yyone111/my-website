@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MOTTOES } from "../data";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
 /**
  * 动态打字格言（升级版动画）
@@ -19,15 +20,11 @@ export default function TypeMotto() {
   );
   const [count, setCount] = useState(0); // 当前打出的字符数
   const [phase, setPhase] = useState("typing"); // typing | holding | deleting
+  const reduced = usePrefersReducedMotion();
 
   const modeRef = useRef("typing");
 
   useEffect(() => {
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     if (reduced) {
       setCount(MOTTOES[index].zh.length);
       setPhase("holding");
@@ -69,7 +66,7 @@ export default function TypeMotto() {
     setIndex((i) => (i + 1) % MOTTOES.length);
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, index, phase]);
+  }, [count, index, phase, reduced]);
 
   useEffect(() => {
     modeRef.current = "typing";

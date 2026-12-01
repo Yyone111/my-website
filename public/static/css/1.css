@@ -737,11 +737,11 @@ a:hover {
 }
 
 .half-circle-spinner .circle.circle-1 {
-  border-top-color: #6a11cb;
+  border-top-color: var(--gradient-start);
 }
 
 .half-circle-spinner .circle.circle-2 {
-  border-bottom-color: #2575fc;
+  border-bottom-color: var(--gradient-end);
 }
 
 @keyframes half-circle-spinner-animation {
@@ -805,6 +805,16 @@ body.dark-mode::before {
   --background-image: url(../img/Man.png);
   --blur-intensity: 8px;
   --brightness: 0.9;
+
+  /* 通用工具变量 */
+  --glass-bg-light: rgba(255, 255, 255, 0.1);
+  --glass-bg-hover: rgba(255, 255, 255, 0.2);
+  --glass-bg-medium: rgba(255, 255, 255, 0.6);
+  --shadow-md: rgba(0, 0, 0, 0.2);
+  --shadow-lg: rgba(0, 0, 0, 0.3);
+  --shadow-deep: rgba(18, 32, 58, 0.12);
+  --gradient-start: #6a11cb;
+  --gradient-end: #2575fc;
 }
 
 /* 暗黑模式颜色变量 */
@@ -992,7 +1002,11 @@ body::before {
 .project-link {
   display: inline-block;
   padding: 6px 15px;
-  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  background: linear-gradient(
+    90deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   border-radius: 20px;
   font-size: 14px;
   transition: all 0.3s ease;
@@ -1039,7 +1053,11 @@ body::before {
 .skill-progress {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  background: linear-gradient(
+    90deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   transition: width 1s ease-out;
   position: relative;
 }
@@ -1377,7 +1395,11 @@ body::after {
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  background: linear-gradient(
+    90deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   color: #fff;
   font-size: 14px;
   transition:
@@ -6310,6 +6332,290 @@ body.dark-mode .motto-index,
 @media (prefers-reduced-motion: reduce) {
   .terminal-caret {
     animation: none;
+  }
+}
+
+/* ---- 贡献热力图：GitHub 风格年度编码节奏 ---- */
+.contrib-graph {
+  margin-top: 44px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  padding: 24px 28px 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.contrib-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contrib-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contrib-icon {
+  display: inline-flex;
+  color: rgba(33, 110, 57, 0.7);
+}
+
+.contrib-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.contrib-sub {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  letter-spacing: 0.01em;
+}
+
+.contrib-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.contrib-legend-cell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* 横向滚动容器 */
+.contrib-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 160, 210, 0.25) transparent;
+  padding-bottom: 4px;
+}
+
+.contrib-grid-wrap {
+  min-width: 680px;
+}
+
+/* 月份标签行 */
+.contrib-months {
+  height: 16px;
+  margin-bottom: 4px;
+  position: relative;
+}
+
+.contrib-month-label {
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.02em;
+  position: absolute;
+  top: 0;
+}
+
+/* 主体：星期标签 + 网格 */
+.contrib-grid-body {
+  display: flex;
+  gap: 6px;
+}
+
+.contrib-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+  padding-top: 0;
+}
+
+.contrib-weekday-label {
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.3);
+  line-height: 12px;
+  text-align: right;
+  width: 22px;
+}
+
+/* 热力网格 */
+.contrib-grid {
+  display: grid;
+  grid-template-columns: repeat(53, 12px);
+  grid-auto-rows: 12px;
+  gap: 3px;
+  flex: 1;
+}
+
+.contrib-col {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.contrib-col.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.contrib-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.contrib-cell:hover {
+  transform: scale(1.4);
+  box-shadow: 0 0 6px rgba(64, 196, 99, 0.5);
+  z-index: 2;
+  position: relative;
+}
+
+/* 悬停提示 */
+.contrib-tooltip {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(33, 110, 57, 0.95);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #fff;
+  pointer-events: none;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.contrib-tooltip strong {
+  color: #9be9a8;
+  font-size: 14px;
+}
+
+.contrib-tooltip em {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* 底部汇总 */
+.contrib-summary {
+  display: flex;
+  gap: 32px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.contrib-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.contrib-stat strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: #216e39;
+  background-image: linear-gradient(
+    110deg,
+    #216e39 0%,
+    #40c463 50%,
+    #216e39 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: contribSheen 4s ease-in-out infinite;
+}
+
+.contrib-stat span {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+@keyframes contribSheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (max-width: 720px) {
+  .contrib-graph {
+    margin-top: 36px;
+    padding: 18px 16px 16px;
+  }
+
+  .contrib-grid {
+    grid-template-columns: repeat(53, 10px);
+    grid-auto-rows: 10px;
+    gap: 2px;
+  }
+
+  .contrib-col {
+    grid-template-rows: repeat(7, 10px);
+    gap: 2px;
+  }
+
+  .contrib-cell {
+    width: 10px;
+    height: 10px;
+  }
+
+  .contrib-grid-wrap {
+    --col-step: 12px;
+  }
+
+  .contrib-months {
+    /* mobile: same absolute positioning, no grid */
+  }
+
+  .contrib-summary {
+    gap: 20px;
+  }
+
+  .contrib-stat strong {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-col {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .contrib-stat strong {
+    animation: none;
+    -webkit-text-fill-color: #216e39;
+    color: #216e39;
   }
 }
 

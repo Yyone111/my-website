@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import UiIcon from "../components/UiIcon";
 import TypeMotto from "../components/TypeMotto";
-import Terminal from "../components/Terminal";
+import ContributionGraph from "../components/ContributionGraph";
 import NowCard from "../components/NowCard";
 import { HERO_SLOGANS, STATS } from "../data";
 
@@ -228,7 +228,7 @@ export default function Home({ onNavigate }) {
         <NowCard />
       </section>
 
-      <Terminal />
+      <ContributionGraph />
     </div>
   );
 }

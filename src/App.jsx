@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import UiIcon from "./components/UiIcon";
 import ParticleField from "./components/ParticleField";
 import Snowfall from "./components/Snowfall";
@@ -11,13 +11,14 @@ import {
   STACK_FOCUS,
   TAGS,
 } from "./data";
-import Home from "./pages/Home";
-import Projects from "./pages/Projects";
-import Skills from "./pages/Skills";
-import About from "./pages/About";
-import TravelMap from "./pages/TravelMap";
-import TravelAdmin from "./pages/TravelAdmin";
-import Contact from "./pages/Contact";
+
+const Home = lazy(() => import("./pages/Home"));
+const Projects = lazy(() => import("./pages/Projects"));
+const Skills = lazy(() => import("./pages/Skills"));
+const About = lazy(() => import("./pages/About"));
+const TravelMap = lazy(() => import("./pages/TravelMap"));
+const TravelAdmin = lazy(() => import("./pages/TravelAdmin"));
+const Contact = lazy(() => import("./pages/Contact"));
 
 const DEFAULT_ROUTE = "home";
 
@@ -681,7 +682,9 @@ function App() {
 
         <section className="yy-right">
           <div className="yy-content page-stage" key={route}>
-            {renderPage()}
+            <Suspense fallback={<div className="page-loading">加载中…</div>}>
+              {renderPage()}
+            </Suspense>
           </div>
         </section>
       </div>
