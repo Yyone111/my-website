@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 const STATES = {
   IDLE: "idle",
@@ -14,7 +14,7 @@ const PIXEL = 4; // 像素放大倍数
  * 像素小猫 SVG（16x16 网格）
  * 通过 CSS transform 放大到合适尺寸
  */
-function CatSVG({ state }) {
+const CatSVG = memo(function CatSVG({ state }) {
   const isSleepy = state === STATES.SLEEPY;
   const isBlink = state === STATES.BLINK;
   const isHappy = state === STATES.HAPPY;
@@ -94,7 +94,7 @@ function CatSVG({ state }) {
       <rect x="9" y="14" width="2" height="1" fill={bodyDark} />
     </svg>
   );
-}
+});
 
 export default function PixelPet() {
   const [state, setState] = useState(STATES.IDLE);

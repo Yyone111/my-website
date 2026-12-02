@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * 生成过去一年的模拟贡献数据
@@ -80,6 +80,28 @@ function levelFor(count) {
   return 4;
 }
 
+const ContribCell = memo(function ContribCell({
+  date,
+  count,
+  level,
+  colIndex,
+  dayIndex,
+  onHover,
+  onLeave,
+}) {
+  return (
+    <div
+      className="contrib-cell"
+      style={{
+        background: LEVEL_COLORS[level],
+        animationDelay: `${colIndex * 8 + dayIndex * 4}ms`,
+      }}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+    />
+  );
+});
+
 const WEEKDAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
 const MONTH_LABELS = [
   "Jan",
@@ -108,6 +130,14 @@ export default function ContributionGraph() {
   const [hovered, setHovered] = useState(null);
   const [revealedCols, setRevealedCols] = useState(0);
   const containerRef = useRef(null);
+
+  const handleCellHover = useCallback((cellData) => {
+    setHovered(cellData);
+  }, []);
+
+  const handleCellLeave = useCallback(() => {
+    setHovered(null);
+  }, []);
 
   const totalContributions = useMemo(() => {
     let sum = 0;
@@ -283,15 +313,15 @@ export default function ContributionGraph() {
                   {col.map((cell, di) => {
                     const level = levelFor(cell.count);
                     return (
-                      <div
+                      <ContribCell
                         key={cell.date}
-                        className="contrib-cell"
-                        style={{
-                          background: LEVEL_COLORS[level],
-                          animationDelay: `${wi * 8 + di * 4}ms`,
-                        }}
-                        onMouseEnter={() => setHovered({ ...cell, level })}
-                        onMouseLeave={() => setHovered(null)}
+                        date={cell.date}
+                        count={cell.count}
+                        level={level}
+                        colIndex={wi}
+                        dayIndex={di}
+                        onHover={() => handleCellHover({ ...cell, level })}
+                        onLeave={handleCellLeave}
                       />
                     );
                   })}

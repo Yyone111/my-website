@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 const PATHS = {
   spark: (
     <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
@@ -46,4 +48,4 @@ function UiIcon({ name, className = "ui-icon" }) {
   );
 }
 
-export default UiIcon;
+export default memo(UiIcon);
