@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
 /**
  * 生成过去一年的模拟贡献数据
@@ -195,12 +196,11 @@ export default function ContributionGraph() {
     return cols;
   }, [data]);
 
+  const reduced = usePrefersReducedMotion();
+
   // 入场逐列揭示动画
   useEffect(() => {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReduced) {
+    if (reduced) {
       setRevealedCols(weeks.length);
       return undefined;
     }

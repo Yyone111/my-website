@@ -1,16 +1,15 @@
 import UiIcon from "../components/UiIcon";
+import PageHeader from "../components/PageHeader";
 import { CONTACT_CARDS } from "../data";
 
 export default function Contact({ onOpenQQ }) {
   return (
     <div className="page-shell">
-      <header className="page-head reveal" style={{ "--i": 0 }}>
-        <p className="page-head-kicker">04 — CONTACT</p>
-        <h2 className="page-head-title">联系我</h2>
-        <p className="page-head-desc">
-          邮件最稳妥，QQ 最快。说清楚背景和想做的事，回复会更有效率。
-        </p>
-      </header>
+      <PageHeader
+        kicker="04 — CONTACT"
+        title="联系我"
+        desc="邮件最稳妥，QQ 最快。说清楚背景和想做的事，回复会更有效率。"
+      />
 
       <div className="contact-grid">
         {CONTACT_CARDS.map((item, index) => {

@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import UiIcon from "../components/UiIcon";
+import PageHeader from "../components/PageHeader";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { SKILL_GROUPS, STACK_FOCUS } from "../data";
 
 function useCountUp(target, duration = 900) {
   const [value, setValue] = useState(0);
+  const reduced = usePrefersReducedMotion();
   useEffect(() => {
-    const reduced =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reduced) {
       setValue(target);
-      return () => {};
+      return;
     }
     let raf = 0;
     const start = performance.now();
@@ -21,24 +22,22 @@ function useCountUp(target, duration = 900) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
+  }, [target, duration, reduced]);
   return value;
 }
 
 function CountUpLevel({ value }) {
-  const progress = useCountUp(value);
-  return <>{progress}</>;
+  return <>{useCountUp(value)}</>;
 }
 
 export default function Skills() {
   return (
     <div className="page-shell">
-      <header className="page-head reveal" style={{ "--i": 0 }}>
-        <p className="page-head-kicker">02 — SKILLS</p>
-        <h2 className="page-head-title">技能与工具</h2>
-        <p className="page-head-desc">
-          自评百分比只代表熟悉程度，不代表边界。真正决定交付的是能否把需求拆清楚并稳定落地。
-        </p>
+      <PageHeader
+        kicker="02 — SKILLS"
+        title="技能与工具"
+        desc="自评百分比只代表熟悉程度，不代表边界。真正决定交付的是能否把需求拆清楚并稳定落地。"
+      >
         <div className="stack-focus-list page-head-tags">
           {STACK_FOCUS.map((item) => (
             <span key={item} className="stack-focus-tag">
@@ -46,7 +45,7 @@ export default function Skills() {
             </span>
           ))}
         </div>
-      </header>
+      </PageHeader>
 
       <div className="skill-group-grid">
         {SKILL_GROUPS.map((group, groupIndex) => (

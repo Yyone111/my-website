@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import usePrefersReducedMotion from "./usePrefersReducedMotion";
 
 /**
  * 项目卡片 3D 视差 hook（类 Holo Card 效果）
@@ -8,16 +9,11 @@ import { useEffect, useRef } from "react";
  */
 export default function useTiltCards(active = true) {
   const containerRef = useRef(null);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !active) return undefined;
-
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return undefined;
+    if (!container || !active || reduced) return undefined;
 
     let rafId = 0;
     const MAX_TILT = 7; // 最大倾角（度）
@@ -49,8 +45,14 @@ export default function useTiltCards(active = true) {
           }
           const dx = (x - rect.left) / rect.width - 0.5;
           const dy = (y - rect.top) / rect.height - 0.5;
-          entry.el.style.setProperty("--rx", `${(-dy * MAX_TILT).toFixed(2)}deg`);
-          entry.el.style.setProperty("--ry", `${(dx * MAX_TILT).toFixed(2)}deg`);
+          entry.el.style.setProperty(
+            "--rx",
+            `${(-dy * MAX_TILT).toFixed(2)}deg`,
+          );
+          entry.el.style.setProperty(
+            "--ry",
+            `${(dx * MAX_TILT).toFixed(2)}deg`,
+          );
         });
       });
     };
@@ -78,7 +80,7 @@ export default function useTiltCards(active = true) {
       container.removeEventListener("pointerleave", handleLeave);
       window.removeEventListener("resize", handleResize);
     };
-  }, [active]);
+  }, [active, reduced]);
 
   return containerRef;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import UiIcon from "./UiIcon";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { GALLERY } from "../data";
 
 /**
@@ -26,14 +27,11 @@ export default function PhotoWall() {
   const lineRef = useRef(null);
   const [hungIds, setHungIds] = useState(() => new Set());
 
+  const reduced = usePrefersReducedMotion();
+
   useEffect(() => {
     const root = lineRef.current;
     if (!root) return undefined;
-
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduced) {
       setHungIds(new Set(GALLERY.map((item) => item.id)));

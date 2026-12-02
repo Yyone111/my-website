@@ -1,4 +1,5 @@
 import UiIcon from "../components/UiIcon";
+import PageHeader from "../components/PageHeader";
 import { MILESTONES } from "../data";
 
 const PRINCIPLES = [
@@ -22,13 +23,11 @@ const PRINCIPLES = [
 export default function About({ onNavigate }) {
   return (
     <div className="page-shell">
-      <header className="page-head reveal" style={{ "--i": 0 }}>
-        <p className="page-head-kicker">03 — ABOUT</p>
-        <h2 className="page-head-title">关于我</h2>
-        <p className="page-head-desc">
-          一个喜欢把界面做得顺手的全栈开发者。技术是手段，让东西好用才是目的。
-        </p>
-      </header>
+      <PageHeader
+        kicker="03 — ABOUT"
+        title="关于我"
+        desc="一个喜欢把界面做得顺手的全栈开发者。技术是手段，让东西好用才是目的。"
+      />
 
       <div className="about-layout">
         <section

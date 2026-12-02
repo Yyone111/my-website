@@ -3,10 +3,11 @@ import UiIcon from "../components/UiIcon";
 import TypeMotto from "../components/TypeMotto";
 import ContributionGraph from "../components/ContributionGraph";
 import NowCard from "../components/NowCard";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { HERO_SLOGANS, STATS } from "../data";
 
 // 统计数值滚动：进入视口时从 0 递增到目标值，"∞" 等非数字原样输出
-function CountUp({ value }) {
+function CountUp({ value, reduced }) {
   const match = String(value).match(/^(\d+)(.*)$/);
   const target = match ? Number(match[1]) : null;
   const suffix = match ? match[2] : "";
@@ -18,10 +19,7 @@ function CountUp({ value }) {
     const el = ref.current;
     if (!el) return undefined;
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReduced) {
+    if (reduced) {
       setCurrent(target);
       return undefined;
     }
@@ -68,14 +66,12 @@ export default function Home({ onNavigate }) {
   const [sloganIndex, setSloganIndex] = useState(0);
   const titleRef = useRef(null);
 
+  const reduced = usePrefersReducedMotion();
+
   // 标题 3D 视差：跟随鼠标倾斜，缓动收敛；减少动效时不启用
   useEffect(() => {
     const el = titleRef.current;
-    if (!el) return undefined;
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReduced) return undefined;
+    if (!el || reduced) return undefined;
 
     let raf = 0;
     let targetX = 0;
@@ -129,12 +125,9 @@ export default function Home({ onNavigate }) {
 
   // 打字机副标题：克制轮换，尊重 prefers-reduced-motion
   useEffect(() => {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
     const current = HERO_SLOGANS[sloganIndex];
 
-    if (prefersReduced) {
+    if (reduced) {
       setTypedText(current.text);
       const timer = setTimeout(
         () => setSloganIndex((i) => (i + 1) % HERO_SLOGANS.length),
@@ -162,7 +155,7 @@ export default function Home({ onNavigate }) {
       clearInterval(typeTimer);
       if (holdTimer) clearTimeout(holdTimer);
     };
-  }, [sloganIndex]);
+  }, [sloganIndex, reduced]);
 
   return (
     <div className="page-shell">
@@ -216,7 +209,7 @@ export default function Home({ onNavigate }) {
         <div className="stats-grid hero-stats">
           {STATS.map((stat) => (
             <div className="stat-item" key={stat.label}>
-              <CountUp value={stat.value} />
+              <CountUp value={stat.value} reduced={reduced} />
               <p className="stat-label">{stat.label}</p>
             </div>
           ))}

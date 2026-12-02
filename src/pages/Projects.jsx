@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import UiIcon from "../components/UiIcon";
+import PageHeader from "../components/PageHeader";
 import useTiltCards from "../hooks/useTiltCards";
 import { PROJECTS } from "../data";
 
@@ -24,13 +25,11 @@ export default function Projects() {
 
   return (
     <div className="page-shell">
-      <header className="page-head reveal" style={{ "--i": 0 }}>
-        <p className="page-head-kicker">01 — PROJECTS</p>
-        <h2 className="page-head-title">精选作品</h2>
-        <p className="page-head-desc">
-          从个人站点到小工具，每个项目都解决过真实问题。按类型筛选，看看不同方向的实践。
-        </p>
-      </header>
+      <PageHeader
+        kicker="01 — PROJECTS"
+        title="精选作品"
+        desc="从个人站点到小工具，每个项目都解决过真实问题。按类型筛选，看看不同方向的实践。"
+      />
 
       <div className="filter-bar reveal" style={{ "--i": 1 }}>
         <span className="filter-bar-icon">
