@@ -3,6 +3,8 @@ import UiIcon from "../components/UiIcon";
 import TypeMotto from "../components/TypeMotto";
 import ContributionGraph from "../components/ContributionGraph";
 import NowCard from "../components/NowCard";
+import MagneticButton from "../components/MagneticButton";
+import ScrollReveal from "../components/ScrollReveal";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { HERO_SLOGANS, STATS } from "../data";
 
@@ -191,20 +193,18 @@ export default function Home({ onNavigate }) {
           <span className="typewriter-caret" aria-hidden="true" />
         </p>
         <div className="hero-actions">
-          <button
-            type="button"
+          <MagneticButton
             className="hero-btn"
             onClick={() => onNavigate("projects")}
           >
             <UiIcon name="rocket" className="hero-btn-icon" /> 查看作品
-          </button>
-          <button
-            type="button"
+          </MagneticButton>
+          <MagneticButton
             className="hero-btn hero-btn-secondary"
             onClick={() => onNavigate("about")}
           >
             <UiIcon name="pin" className="hero-btn-icon" /> 我的足迹
-          </button>
+          </MagneticButton>
         </div>
         <div className="stats-grid hero-stats">
           {STATS.map((stat) => (
@@ -221,7 +221,9 @@ export default function Home({ onNavigate }) {
         <NowCard />
       </section>
 
-      <ContributionGraph />
+      <ScrollReveal delay={100}>
+        <ContributionGraph />
+      </ScrollReveal>
     </div>
   );
 }

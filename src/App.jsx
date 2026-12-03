@@ -12,6 +12,9 @@ import Snowfall from "./components/Snowfall";
 import PixelPet from "./components/PixelPet";
 import ChatWidget from "./components/ChatWidget";
 import Sidebar from "./components/Sidebar";
+import CursorGlow from "./components/CursorGlow";
+import AuroraBackground from "./components/AuroraBackground";
+import ScrollProgress from "./components/ScrollProgress";
 import { BRAND_TEXT, NAV_ITEMS } from "./data";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -292,6 +295,9 @@ function App() {
         />
       </div>
 
+      <AuroraBackground />
+      <CursorGlow />
+      <ScrollProgress />
       <ParticleField />
       <Snowfall />
       <PixelPet />

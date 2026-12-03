@@ -45,14 +45,8 @@ export default function useTiltCards(active = true) {
           }
           const dx = (x - rect.left) / rect.width - 0.5;
           const dy = (y - rect.top) / rect.height - 0.5;
-          entry.el.style.setProperty(
-            "--rx",
-            `${(-dy * MAX_TILT).toFixed(2)}deg`,
-          );
-          entry.el.style.setProperty(
-            "--ry",
-            `${(dx * MAX_TILT).toFixed(2)}deg`,
-          );
+          entry.el.style.setProperty("--rx", `${(-dy * MAX_TILT).toFixed(2)}deg`);
+          entry.el.style.setProperty("--ry", `${(dx * MAX_TILT).toFixed(2)}deg`);
         });
       });
     };

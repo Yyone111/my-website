@@ -9058,3 +9058,261 @@ body.dark-mode .ta-gate-icon,
     font-size: 10px;
   }
 }
+
+/* ===== CursorGlow 光标追踪光晕 ===== */
+.cursor-glow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9998;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* ===== AuroraBackground 极光渐变背景 ===== */
+.aurora-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+[data-theme="dark"] .aurora-canvas {
+  opacity: 1;
+}
+
+/* ===== ScrollProgress 滚动进度条 ===== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 10000;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--gradient-start, #6a11cb),
+    var(--gradient-end, #2575fc),
+    var(--accent-color, #ff8a00)
+  );
+  box-shadow:
+    0 0 8px rgba(106, 17, 203, 0.5),
+    0 0 16px rgba(37, 117, 252, 0.3);
+  transition: width 0.1s linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ===== MagneticButton 磁性按钮 ===== */
+.magnetic-btn {
+  --mx: 0px;
+  --my: 0px;
+  transform: translate(var(--mx), var(--my));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.magnetic-btn-inner {
+  --mx: 0px;
+  --my: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transform: translate(var(--mx), var(--my));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== ScrollReveal 滚动揭示动画 ===== */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-reveal-chars {
+  display: inline;
+}
+
+.scroll-reveal-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(12px) rotateX(40deg);
+  animation: scrollRevealCharIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--char-delay, 0ms);
+  animation-play-state: paused;
+}
+
+.is-revealed .scroll-reveal-char,
+.scroll-reveal-char[style*="animation-play-state: running"] {
+  animation-play-state: running;
+}
+
+@keyframes scrollRevealCharIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+/* ===== 增强：导航项 hover 下划线流光 ===== */
+.icomat-nav-item::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 1px;
+}
+
+.icomat-nav-item:hover::after {
+  width: 100%;
+  left: 0;
+}
+
+/* ===== 增强：卡片 hover 3D 抬升 ===== */
+.function-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important,
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.function-card:hover {
+  transform: translateY(-5px) !important;
+  box-shadow:
+    0 12px 32px var(--shadow-deep, rgba(18, 32, 58, 0.12)),
+    0 4px 16px rgba(106, 17, 203, 0.12) !important;
+}
+
+/* ===== 增强：Hero 标题渐变文字流光动画 ===== */
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.hero-landing-title .gradientText {
+  background-image: linear-gradient(
+    120deg,
+    var(--gradient-start) 0%,
+    var(--gradient-end) 40%,
+    var(--accent-color, #ff8a00) 60%,
+    var(--gradient-start) 100%
+  ) !important;
+  background-size: 200% 100%;
+  animation: gradientShift 4s ease-in-out infinite;
+}
+
+/* ===== 增强：统计数字悬浮发光 ===== */
+.stat-item {
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+
+.stat-item:hover {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 8px rgba(106, 17, 203, 0.3));
+}
+
+/* ===== 增强：页面切换雾化效果加强 ===== */
+.page-veil .veil-mist {
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+}
+
+/* ===== 增强：项目卡片 hover 封面放大 ===== */
+.project-card .project-image {
+  overflow: hidden;
+}
+
+.project-card .project-cover-icon {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card:hover .project-cover-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+/* ===== 增强：联系卡片 hover 光效 ===== */
+.contact-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(106, 17, 203, 0) 0%,
+    rgba(106, 17, 203, 0.06) 50%,
+    rgba(37, 117, 252, 0) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.contact-card:hover::before {
+  opacity: 1;
+}
+
+/* ===== 增强：技能进度条 hover 发光 ===== */
+.skill-detail-bar span {
+  transition:
+    filter 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.skill-detail-item:hover .skill-detail-bar span {
+  filter: brightness(1.15);
+  box-shadow: 0 0 12px rgba(106, 17, 203, 0.3);
+}
+
+/* ===== 响应式：移动端关闭光标效果 ===== */
+@media (max-width: 768px) {
+  .cursor-glow-canvas {
+    display: none;
+  }
+
+  .aurora-canvas {
+    opacity: 0.4;
+  }
+}
+
+@media (pointer: coarse) {
+  .cursor-glow-canvas {
+    display: none;
+  }
+}
