@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import SpotlightCard from "../components/SpotlightCard";
+import ScrollZoomText from "../components/ScrollZoomText";
 import useTiltCards from "../hooks/useTiltCards";
 import { PROJECTS } from "../data";
 
@@ -52,9 +54,18 @@ export default function Projects() {
         ))}
       </div>
 
+      {/* Apple 风格：滚动缩放过渡标题 */}
+      <ScrollZoomText
+        className="projects-scroll-title"
+        fromScale={0.5}
+        toScale={1}
+      >
+        每个项目，都是一次真实问题的解答。
+      </ScrollZoomText>
+
       <div className="projects-grid projects-page-grid" ref={projectsRef}>
         {list.map((project, index) => (
-          <article
+          <SpotlightCard
             key={project.key}
             className="project-card tilt-card reveal"
             style={{ "--i": index + 2 }}
@@ -82,7 +93,7 @@ export default function Projects() {
                 ))}
               </div>
             </div>
-          </article>
+          </SpotlightCard>
         ))}
       </div>
     </div>

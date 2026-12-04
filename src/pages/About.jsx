@@ -1,5 +1,7 @@
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import ScrollZoomText from "../components/ScrollZoomText";
+import StickyScrollSection from "../components/StickyScrollSection";
 import { MILESTONES } from "../data";
 
 const PRINCIPLES = [
@@ -28,6 +30,17 @@ export default function About({ onNavigate }) {
         title="关于我"
         desc="一个喜欢把界面做得顺手的全栈开发者。技术是手段，让东西好用才是目的。"
       />
+
+      {/* Apple 风格：滚动缩放标题 */}
+      <ScrollZoomText
+        className="about-scroll-title"
+        fromScale={0.55}
+        toScale={1}
+      >
+        写给人看的代码，
+        <br />
+        做给人用的产品。
+      </ScrollZoomText>
 
       <div className="about-layout">
         <section
@@ -82,11 +95,13 @@ export default function About({ onNavigate }) {
             </button>
           </section>
 
-          <div className="about-principles">
-            {PRINCIPLES.map((item, index) => (
+          {/* Apple 风格：粘性滚动叙事 — 原则卡片 */}
+          <StickyScrollSection
+            className="about-principles-sticky"
+            heightPerPanel={70}
+            panels={PRINCIPLES.map((item) => (
               <section
-                className="function-card principle-card reveal"
-                style={{ "--i": index + 3 }}
+                className="function-card principle-card"
                 key={item.title}
               >
                 <span className="principle-icon">
@@ -98,7 +113,7 @@ export default function About({ onNavigate }) {
                 </div>
               </section>
             ))}
-          </div>
+          />
         </div>
       </div>
 

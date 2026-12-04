@@ -1630,9 +1630,11 @@ body::after {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 14px;
-  line-height: 1.6;
-  opacity: 0.95;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+  opacity: 0.9;
+  letter-spacing: 0.01em;
 }
 
 .left-highlight-icon {
@@ -1665,13 +1667,18 @@ body::after {
 }
 
 .left-contact-label {
-  font-size: 12px;
-  opacity: 0.85;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.7;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .left-contact-value {
   font-size: 13px;
+  font-weight: 400;
   word-break: break-all;
+  letter-spacing: 0.01em;
 }
 
 .stack-focus-list {
@@ -1681,11 +1688,13 @@ body::after {
 }
 
 .stack-focus-tag {
-  font-size: 12px;
-  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.2);
+  letter-spacing: 0.02em;
 }
 
 /* 左侧栏质感修复 */
@@ -1700,35 +1709,47 @@ body::after {
 .yy-left .profile-card {
   padding: 26px 22px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.5),
-    rgba(235, 246, 255, 0.35)
-  );
-  box-shadow: 0 10px 28px rgba(55, 101, 161, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 8px 32px rgba(55, 101, 161, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
   color: rgba(22, 42, 70, 0.95);
+  position: relative;
+  overflow: hidden;
   min-height: 0;
   height: auto;
   overflow: visible;
 }
 
 .yy-left .title {
-  color: #2b83c8;
-  font-size: 1.1rem;
-  margin-bottom: 0.9rem;
+  color: #1a5a8a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
 }
 
 .yy-left .title::after {
-  width: 42px;
-  height: 3px;
+  width: 36px;
+  height: 2px;
   background: linear-gradient(90deg, #4da5e8, rgba(77, 165, 232, 0.15));
+  border-radius: 1px;
 }
 
 .yy-left .tag {
-  color: rgba(24, 49, 82, 0.92);
-  border-color: rgba(90, 150, 215, 0.22);
-  background: rgba(255, 255, 255, 0.42);
+  color: rgba(24, 49, 82, 0.88);
+  border-color: rgba(90, 150, 215, 0.25);
+  background: rgba(255, 255, 255, 0.3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .yy-left .skill-info {
@@ -1754,12 +1775,14 @@ body::after {
 }
 
 [data-theme="dark"] .yy-left .profile-card {
-  background: linear-gradient(
-    180deg,
-    rgba(21, 29, 48, 0.72),
-    rgba(15, 22, 38, 0.62)
-  );
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(21, 29, 48, 0.35);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
 }
 
 @media (max-width: 840px) {
@@ -1769,12 +1792,10 @@ body::after {
   }
 }
 
-/* 去毛玻璃化：改为轻质感卡片风 */
-.profile-card,
+/* 轻质感卡片风（保留 profile-card 毛玻璃） */
 .function-card,
 .project-card,
 .coming-soon,
-.left-contact-item,
 .stat-item,
 .timeline-row {
   backdrop-filter: none !important;
@@ -1791,20 +1812,14 @@ body::after {
   box-shadow: 0 6px 18px rgba(43, 95, 155, 0.12) !important;
 }
 
-.profile-card,
-.yy-left .profile-card {
-  background: linear-gradient(180deg, #f7fbff, #eef6ff) !important;
-  border: 1px solid #d5e6f7 !important;
-  box-shadow: 0 8px 22px rgba(43, 95, 155, 0.14) !important;
-  color: #1f3d61 !important;
-}
-
 .left-contact-item,
 .stack-focus-tag,
 .yy-left .stack-focus-tag,
 .yy-left .left-contact-item {
-  background: #f3f8ff !important;
-  border: 1px solid #d7e6f7 !important;
+  background: rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .tag,
@@ -1834,8 +1849,6 @@ body::after {
 
 [data-theme="dark"] .profile-card,
 [data-theme="dark"] .yy-left .profile-card {
-  background: linear-gradient(180deg, #233245, #1d2a3a) !important;
-  border: 1px solid #35506d !important;
   color: #d7e7f8 !important;
 }
 
@@ -1851,7 +1864,7 @@ body::after {
 }
 
 body {
-  background: var(--premium-bg) !important;
+  background: transparent !important;
   color: var(--premium-text) !important;
 }
 
@@ -1871,6 +1884,7 @@ body::after {
 .yy-main {
   max-width: 1200px !important;
   gap: 28px !important;
+  background: transparent !important;
 }
 
 .yy-left .profile-card,
@@ -1933,8 +1947,8 @@ body::after {
 .left-contact-item,
 .stat-item,
 .timeline-row {
-  background: var(--premium-surface-soft) !important;
-  border: 1px solid var(--premium-border) !important;
+  background: rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
 }
 
 .skill-bar {
@@ -9108,7 +9122,6 @@ body.dark-mode .ta-gate-icon,
   box-shadow:
     0 0 8px rgba(106, 17, 203, 0.5),
     0 0 16px rgba(37, 117, 252, 0.3);
-  transition: width 0.1s linear;
   border-radius: 0 2px 2px 0;
 }
 
@@ -9314,5 +9327,375 @@ body.dark-mode .ta-gate-icon,
 @media (pointer: coarse) {
   .cursor-glow-canvas {
     display: none;
+  }
+}
+
+/* ===== TextScramble 文字故障效果 ===== */
+.text-scramble {
+  display: inline-block;
+  font-variant-ligatures: none;
+  letter-spacing: 0.02em;
+  transition: color 0.2s ease;
+}
+
+.text-scramble:hover {
+  color: var(--gradient-end, #2575fc);
+  text-shadow: 0 0 8px rgba(37, 117, 252, 0.4);
+}
+
+/* ===== GradientBorder 动态渐变边框 ===== */
+.gradient-border-wrap {
+  position: relative;
+  padding: var(--gb-width, 2px);
+  border-radius: var(--gb-radius, 16px);
+  isolation: isolate;
+}
+
+.gradient-border-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--gb-angle, 0deg),
+    var(--gradient-start, #6a11cb),
+    var(--gradient-end, #2575fc),
+    var(--accent-color, #ff8a00),
+    var(--gradient-start, #6a11cb)
+  );
+  animation: gradientBorderSpin 6s linear infinite;
+  z-index: -1;
+}
+
+.gradient-border-wrap.is-reduced .gradient-border-bg {
+  animation: none;
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start, #6a11cb),
+    var(--gradient-end, #2575fc)
+  );
+}
+
+@property --gb-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes gradientBorderSpin {
+  to {
+    --gb-angle: 360deg;
+  }
+}
+
+.gradient-border-content {
+  display: contents;
+}
+
+.motto-border {
+  margin-block: 2rem;
+}
+
+.motto-border .gradient-border-content {
+  display: flex;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.motto-border .motto-section,
+.motto-border .now-card {
+  margin: 0;
+  border-radius: calc(var(--gb-radius, 16px) - var(--gb-width, 2px));
+}
+
+/* ===== MouseParallax 鼠标视差层 ===== */
+.mouse-parallax {
+  position: relative;
+}
+
+.mouse-parallax [data-depth] {
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-parallax {
+  overflow: visible;
+}
+
+/* ===== SpotlightCard 鼠标追光卡片 ===== */
+.spotlight-card {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-color: rgba(106, 17, 203, 0.12);
+  --spot-size: 300px;
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  transform: perspective(800px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-card-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--spot-x) var(--spot-y),
+    var(--spot-color) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover .spotlight-card-glow {
+  opacity: 1;
+}
+
+.spotlight-card-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: inherit;
+  flex-direction: inherit;
+  gap: inherit;
+}
+
+/* SpotlightCard 作为链接/按钮时的重置 */
+a.spotlight-card,
+button.spotlight-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  text-align: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ===== 项目卡片 SpotlightCard 适配 ===== */
+.project-card.spotlight-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.15));
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.18));
+}
+
+/* ===== 联系卡片 SpotlightCard 适配 ===== */
+.contact-card.spotlight-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.15));
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.18));
+}
+
+/* ===== 响应式优化 ===== */
+@media (max-width: 768px) {
+  .mouse-parallax [data-depth] {
+    transform: none !important;
+  }
+
+  .spotlight-card {
+    transform: none !important;
+  }
+
+  .gradient-border-wrap {
+    padding: 1px;
+  }
+
+  .gradient-border-bg {
+    animation-duration: 12s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-border-bg {
+    animation: none;
+  }
+
+  .spotlight-card {
+    transform: none !important;
+    transition: none;
+  }
+
+  .mouse-parallax [data-depth] {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+/* ===== Apple 风格：滚动缩放文字 ===== */
+.scroll-zoom-text {
+  will-change: transform, opacity;
+  transition:
+    transform 0.05s linear,
+    opacity 0.05s linear;
+}
+
+.apple-scroll-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8vh 2rem 12vh;
+  text-align: center;
+  gap: 1rem;
+}
+
+.apple-scroll-title {
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-weight: 700;
+  color: var(--text-color, #1a1a2e);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+[data-theme="dark"] .apple-scroll-title {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.apple-scroll-subtitle {
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: 400;
+  color: var(--text-secondary, rgba(26, 26, 46, 0.6));
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  margin: 0;
+}
+
+[data-theme="dark"] .apple-scroll-subtitle {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* About 页滚动标题 */
+.about-scroll-title {
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-color, #1a1a2e);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 4vh auto 6vh;
+  max-width: 700px;
+}
+
+[data-theme="dark"] .about-scroll-title {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Projects 页滚动标题 */
+.projects-scroll-title {
+  font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-color, #1a1a2e);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 2vh auto 4vh;
+  max-width: 600px;
+}
+
+[data-theme="dark"] .projects-scroll-title {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ===== Apple 风格：滚动逐行揭示 ===== */
+.scroll-text-reveal {
+  max-width: 640px;
+  margin: 6vh auto;
+  padding: 0 1.5rem;
+}
+
+.scroll-text-reveal-line {
+  will-change: transform, opacity, filter;
+  transition: all 0.08s linear;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.7;
+  color: var(--text-color, #1a1a2e);
+  margin: 0 0 0.6em;
+}
+
+[data-theme="dark"] .scroll-text-reveal-line {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.apple-text-reveal-section {
+  padding: 4vh 0;
+}
+
+/* ===== Apple 风格：粘性滚动叙事 ===== */
+.sticky-scroll-section {
+  position: relative;
+}
+
+.sticky-scroll-inner {
+  position: sticky;
+  top: 20vh;
+  height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sticky-scroll-panel {
+  position: absolute;
+  width: 100%;
+  padding: 0 1rem;
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  justify-content: center;
+}
+
+.sticky-scroll-panel .function-card {
+  max-width: 380px;
+  width: 100%;
+}
+
+.about-principles-sticky {
+  margin-top: 1rem;
+}
+
+/* ===== 响应式适配 ===== */
+@media (max-width: 768px) {
+  .apple-scroll-banner {
+    padding: 6vh 1.5rem 8vh;
+  }
+
+  .scroll-text-reveal {
+    padding: 0 1rem;
+  }
+
+  .sticky-scroll-inner {
+    top: 10vh;
+    height: 70vh;
+  }
+
+  .sticky-scroll-panel .function-card {
+    max-width: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-zoom-text {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none;
+  }
+
+  .scroll-text-reveal-line {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none;
+  }
+
+  .sticky-scroll-panel {
+    transition: none;
   }
 }

@@ -1,5 +1,6 @@
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import SpotlightCard from "../components/SpotlightCard";
 import { CONTACT_CARDS } from "../data";
 
 export default function Contact({ onOpenQQ }) {
@@ -37,44 +38,46 @@ export default function Contact({ onOpenQQ }) {
           );
 
           const cardClass = `contact-card reveal`;
+          const cardStyle = { "--i": index + 1 };
 
           if (item.href) {
             return (
-              <a
+              <SpotlightCard
+                as="a"
                 key={item.key}
                 className={cardClass}
-                style={{ "--i": index + 1 }}
+                style={cardStyle}
                 href={item.href}
                 target={item.href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
               >
                 {content}
-              </a>
+              </SpotlightCard>
             );
           }
 
           if (item.key === "qq") {
             return (
-              <button
+              <SpotlightCard
+                as="button"
                 key={item.key}
-                type="button"
                 className={`${cardClass} contact-card-button`}
-                style={{ "--i": index + 1 }}
+                style={cardStyle}
                 onClick={onOpenQQ}
               >
                 {content}
-              </button>
+              </SpotlightCard>
             );
           }
 
           return (
-            <div
+            <SpotlightCard
               key={item.key}
               className={cardClass}
-              style={{ "--i": index + 1 }}
+              style={cardStyle}
             >
               {content}
-            </div>
+            </SpotlightCard>
           );
         })}
       </div>

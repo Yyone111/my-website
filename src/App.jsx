@@ -9,7 +9,6 @@ import {
 import UiIcon from "./components/UiIcon";
 import ParticleField from "./components/ParticleField";
 import Snowfall from "./components/Snowfall";
-import PixelPet from "./components/PixelPet";
 import ChatWidget from "./components/ChatWidget";
 import Sidebar from "./components/Sidebar";
 import CursorGlow from "./components/CursorGlow";
@@ -300,7 +299,6 @@ function App() {
       <ScrollProgress />
       <ParticleField />
       <Snowfall />
-      <PixelPet />
 
       <div className="yy-main" ref={rootRef}>
         <Sidebar onOpenQQ={() => setIsModalOpen(true)} />

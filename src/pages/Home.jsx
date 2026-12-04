@@ -5,6 +5,8 @@ import ContributionGraph from "../components/ContributionGraph";
 import NowCard from "../components/NowCard";
 import MagneticButton from "../components/MagneticButton";
 import ScrollReveal from "../components/ScrollReveal";
+import MouseParallax from "../components/MouseParallax";
+import GradientBorder from "../components/GradientBorder";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { HERO_SLOGANS, STATS } from "../data";
 
@@ -161,65 +163,73 @@ export default function Home({ onNavigate }) {
 
   return (
     <div className="page-shell">
-      <section className="hero-landing reveal" style={{ "--i": 0 }}>
-        <p className="hero-kicker">
-          <span className="hero-kicker-dot" />
-          全栈开发者 · 个人主页
-        </p>
-        <h1
-          className="hero-landing-title"
-          ref={titleRef}
-          aria-label="Hello, I'm Yy"
-        >
-          {"Hello, I'm ".split("").map((char, index) => (
+      <MouseParallax className="hero-parallax" intensity={12}>
+        <section className="hero-landing reveal" style={{ "--i": 0 }}>
+          <p className="hero-kicker" data-depth="0.3">
+            <span className="hero-kicker-dot" />
+            全栈开发者 · 个人主页
+          </p>
+          <h1
+            className="hero-landing-title"
+            ref={titleRef}
+            aria-label="Hello, I'm Yy"
+            data-depth="0.5"
+          >
+            {"Hello, I'm ".split("").map((char, index) => (
+              <span
+                key={`pre-${index}`}
+                className="title-char"
+                style={{ "--char-i": index }}
+                aria-hidden="true"
+              >
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
             <span
-              key={`pre-${index}`}
-              className="title-char"
-              style={{ "--char-i": index }}
-              aria-hidden="true"
+              className="gradientText title-char"
+              style={{ "--char-i": 10 }}
             >
-              {char === " " ? "\u00A0" : char}
+              Y
             </span>
-          ))}
-          <span className="gradientText title-char" style={{ "--char-i": 10 }}>
-            Y
-          </span>
-          <span className="title-char" style={{ "--char-i": 11 }}>
-            y
-          </span>
-        </h1>
-        <p className="hero-landing-subtitle typewriter-line">
-          <span className={HERO_SLOGANS[sloganIndex].accent}>{typedText}</span>
-          <span className="typewriter-caret" aria-hidden="true" />
-        </p>
-        <div className="hero-actions">
-          <MagneticButton
-            className="hero-btn"
-            onClick={() => onNavigate("projects")}
-          >
-            <UiIcon name="rocket" className="hero-btn-icon" /> 查看作品
-          </MagneticButton>
-          <MagneticButton
-            className="hero-btn hero-btn-secondary"
-            onClick={() => onNavigate("about")}
-          >
-            <UiIcon name="pin" className="hero-btn-icon" /> 我的足迹
-          </MagneticButton>
-        </div>
-        <div className="stats-grid hero-stats">
-          {STATS.map((stat) => (
-            <div className="stat-item" key={stat.label}>
-              <CountUp value={stat.value} reduced={reduced} />
-              <p className="stat-label">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+            <span className="title-char" style={{ "--char-i": 11 }}>
+              y
+            </span>
+          </h1>
+          <p className="hero-landing-subtitle typewriter-line" data-depth="0.2">
+            <span className={HERO_SLOGANS[sloganIndex].accent}>
+              {typedText}
+            </span>
+            <span className="typewriter-caret" aria-hidden="true" />
+          </p>
+          <div className="hero-actions" data-depth="0.4">
+            <MagneticButton
+              className="hero-btn"
+              onClick={() => onNavigate("projects")}
+            >
+              <UiIcon name="rocket" className="hero-btn-icon" /> 查看作品
+            </MagneticButton>
+            <MagneticButton
+              className="hero-btn hero-btn-secondary"
+              onClick={() => onNavigate("about")}
+            >
+              <UiIcon name="pin" className="hero-btn-icon" /> 我的足迹
+            </MagneticButton>
+          </div>
+          <div className="stats-grid hero-stats" data-depth="0.15">
+            {STATS.map((stat) => (
+              <div className="stat-item" key={stat.label}>
+                <CountUp value={stat.value} reduced={reduced} />
+                <p className="stat-label">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </MouseParallax>
 
-      <section className="motto-anchor reveal" style={{ "--i": 2 }}>
+      <GradientBorder className="motto-border" borderRadius={20}>
         <TypeMotto />
         <NowCard />
-      </section>
+      </GradientBorder>
 
       <ScrollReveal delay={100}>
         <ContributionGraph />
