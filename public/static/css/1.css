@@ -744,15 +744,6 @@ a:hover {
   border-bottom-color: var(--gradient-end);
 }
 
-@keyframes half-circle-spinner-animation {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
 /* 添加暗黑模式样式 */
 .theme-toggle {
   position: fixed;
@@ -9698,4 +9689,135 @@ button.spotlight-card {
   .sticky-scroll-panel {
     transition: none;
   }
+}
+
+/* ===== 骨架屏加载 ===== */
+.skeleton-page {
+  padding: 2rem;
+  min-height: 60vh;
+}
+
+.skeleton-header {
+  margin-bottom: 2rem;
+}
+
+.skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.skeleton-card {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-line {
+  height: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(200, 210, 220, 0.4) 25%,
+    rgba(220, 230, 240, 0.6) 50%,
+    rgba(200, 210, 220, 0.4) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-line-short {
+  width: 60%;
+}
+
+.skeleton-line-title {
+  height: 28px;
+  width: 40%;
+  margin-bottom: 0.5rem;
+}
+
+.skeleton-line-subtitle {
+  height: 18px;
+  width: 70%;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+[data-theme="dark"] .skeleton-card {
+  background: rgba(30, 40, 55, 0.6);
+}
+
+[data-theme="dark"] .skeleton-line {
+  background: linear-gradient(
+    90deg,
+    rgba(60, 70, 85, 0.4) 25%,
+    rgba(80, 90, 105, 0.6) 50%,
+    rgba(60, 70, 85, 0.4) 75%
+  );
+}
+
+/* ===== 平滑滚动 ===== */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ===== 页面转场优化 ===== */
+.page-veil {
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-veil.is-in {
+  opacity: 1;
+}
+
+.page-veil.is-out {
+  opacity: 0;
+}
+
+.veil-mist {
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-veil.is-in .veil-mist {
+  transform: scale(1);
+}
+
+.page-veil.is-out .veil-mist {
+  transform: scale(1.1);
+}
+
+/* ===== 焦点样式增强 ===== */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #4da5e8;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.modal button.close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }

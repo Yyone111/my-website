@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import UiIcon from "./components/UiIcon";
+import Skeleton from "./components/Skeleton";
 import ParticleField from "./components/ParticleField";
 import Snowfall from "./components/Snowfall";
 import ChatWidget from "./components/ChatWidget";
@@ -14,6 +15,8 @@ import Sidebar from "./components/Sidebar";
 import CursorGlow from "./components/CursorGlow";
 import AuroraBackground from "./components/AuroraBackground";
 import ScrollProgress from "./components/ScrollProgress";
+import useDevicePerformance from "./hooks/useDevicePerformance";
+import useFocusTrap from "./hooks/useFocusTrap";
 import { BRAND_TEXT, NAV_ITEMS } from "./data";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -53,6 +56,8 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(null);
+  const perfTier = useDevicePerformance();
+  const modalRef = useFocusTrap(isModalOpen);
 
   /* ===== 路由与整屏转场 ===== */
   const navigate = useCallback(
@@ -78,17 +83,17 @@ function App() {
       if (next && next !== route) {
         window.history.pushState(null, "", hashForRoute(next));
         setRoute(next);
-        window.scrollTo({ top: 0, behavior: "auto" });
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
       pendingRouteRef.current = null;
       setVeilPhase("out");
-    }, 260);
+    }, 300);
     return () => clearTimeout(timer);
   }, [veilPhase, route]);
 
   useEffect(() => {
     if (veilPhase !== "out") return;
-    const timer = setTimeout(() => setVeilPhase("idle"), 460);
+    const timer = setTimeout(() => setVeilPhase("idle"), 400);
     return () => clearTimeout(timer);
   }, [veilPhase]);
 
@@ -275,15 +280,24 @@ function App() {
 
       <div
         id="qqModal"
+        ref={modalRef}
         className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="QQ二维码"
         style={{ display: isModalOpen ? "block" : "none" }}
         onClick={(event) =>
           event.target.id === "qqModal" && setIsModalOpen(false)
         }
       >
-        <span className="close" onClick={() => setIsModalOpen(false)}>
+        <button
+          type="button"
+          className="close"
+          aria-label="关闭对话框"
+          onClick={() => setIsModalOpen(false)}
+        >
           &times;
-        </span>
+        </button>
         <img
           className="modal-content"
           id="qqImage"
@@ -294,20 +308,18 @@ function App() {
         />
       </div>
 
-      <AuroraBackground />
-      <CursorGlow />
+      {perfTier !== "low" && <AuroraBackground />}
+      {perfTier !== "low" && <CursorGlow />}
       <ScrollProgress />
-      <ParticleField />
-      <Snowfall />
+      {perfTier !== "low" && <ParticleField />}
+      {perfTier === "high" && <Snowfall />}
 
       <div className="yy-main" ref={rootRef}>
         <Sidebar onOpenQQ={() => setIsModalOpen(true)} />
 
         <section className="yy-right">
           <div className="yy-content page-stage" key={route}>
-            <Suspense fallback={<div className="page-loading">加载中…</div>}>
-              {renderPage()}
-            </Suspense>
+            <Suspense fallback={<Skeleton />}>{renderPage()}</Suspense>
           </div>
         </section>
       </div>
