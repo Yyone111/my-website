@@ -8,16 +8,18 @@ import {
 } from "react";
 import UiIcon from "./components/UiIcon";
 import Skeleton from "./components/Skeleton";
-import ParticleField from "./components/ParticleField";
-import Snowfall from "./components/Snowfall";
 import ChatWidget from "./components/ChatWidget";
 import Sidebar from "./components/Sidebar";
-import CursorGlow from "./components/CursorGlow";
-import AuroraBackground from "./components/AuroraBackground";
 import ScrollProgress from "./components/ScrollProgress";
 import useDevicePerformance from "./hooks/useDevicePerformance";
 import useFocusTrap from "./hooks/useFocusTrap";
 import { BRAND_TEXT, NAV_ITEMS } from "./data";
+
+// 懒加载非关键 Canvas 组件，避免首屏阻塞
+const ParticleField = lazy(() => import("./components/ParticleField"));
+const Snowfall = lazy(() => import("./components/Snowfall"));
+const CursorGlow = lazy(() => import("./components/CursorGlow"));
+const AuroraBackground = lazy(() => import("./components/AuroraBackground"));
 
 const Home = lazy(() => import("./pages/Home"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -87,13 +89,13 @@ function App() {
       }
       pendingRouteRef.current = null;
       setVeilPhase("out");
-    }, 300);
+    }, 200);
     return () => clearTimeout(timer);
   }, [veilPhase, route]);
 
   useEffect(() => {
     if (veilPhase !== "out") return;
-    const timer = setTimeout(() => setVeilPhase("idle"), 400);
+    const timer = setTimeout(() => setVeilPhase("idle"), 250);
     return () => clearTimeout(timer);
   }, [veilPhase]);
 
@@ -308,17 +310,33 @@ function App() {
         />
       </div>
 
-      {perfTier !== "low" && <AuroraBackground />}
-      {perfTier !== "low" && <CursorGlow />}
+      {perfTier !== "low" && (
+        <Suspense fallback={null}>
+          <AuroraBackground />
+        </Suspense>
+      )}
+      {perfTier !== "low" && (
+        <Suspense fallback={null}>
+          <CursorGlow />
+        </Suspense>
+      )}
       <ScrollProgress />
-      {perfTier !== "low" && <ParticleField />}
-      {perfTier === "high" && <Snowfall />}
+      {perfTier !== "low" && (
+        <Suspense fallback={null}>
+          <ParticleField />
+        </Suspense>
+      )}
+      {perfTier === "high" && (
+        <Suspense fallback={null}>
+          <Snowfall />
+        </Suspense>
+      )}
 
       <div className="yy-main" ref={rootRef}>
         <Sidebar onOpenQQ={() => setIsModalOpen(true)} />
 
         <section className="yy-right">
-          <div className="yy-content page-stage" key={route}>
+          <div className="yy-content page-stage">
             <Suspense fallback={<Skeleton />}>{renderPage()}</Suspense>
           </div>
         </section>

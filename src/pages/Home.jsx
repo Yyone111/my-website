@@ -6,7 +6,6 @@ import NowCard from "../components/NowCard";
 import MagneticButton from "../components/MagneticButton";
 import ScrollReveal from "../components/ScrollReveal";
 import MouseParallax from "../components/MouseParallax";
-import GradientBorder from "../components/GradientBorder";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { HERO_SLOGANS, STATS } from "../data";
 
@@ -163,7 +162,7 @@ export default function Home({ onNavigate }) {
 
   return (
     <div className="page-shell">
-      <MouseParallax className="hero-parallax" intensity={12}>
+      <MouseParallax className="hero-parallax" intensity={8}>
         <section className="hero-landing reveal" style={{ "--i": 0 }}>
           <p className="hero-kicker" data-depth="0.3">
             <span className="hero-kicker-dot" />
@@ -215,23 +214,27 @@ export default function Home({ onNavigate }) {
               <UiIcon name="pin" className="hero-btn-icon" /> 我的足迹
             </MagneticButton>
           </div>
-          <div className="stats-grid hero-stats" data-depth="0.15">
-            {STATS.map((stat) => (
-              <div className="stat-item" key={stat.label}>
-                <CountUp value={stat.value} reduced={reduced} />
-                <p className="stat-label">{stat.label}</p>
-              </div>
-            ))}
-          </div>
         </section>
       </MouseParallax>
 
-      <GradientBorder className="motto-border" borderRadius={20}>
-        <TypeMotto />
-        <NowCard />
-      </GradientBorder>
+      <div className="stats-bar" data-depth="0.15">
+        {STATS.map((stat, index) => (
+          <div className="stat-item" key={stat.label}>
+            <CountUp value={stat.value} reduced={reduced} />
+            <p className="stat-label">{stat.label}</p>
+            {index < STATS.length - 1 && <div className="stat-divider" />}
+          </div>
+        ))}
+      </div>
 
       <ScrollReveal delay={100}>
+        <div className="motto-section">
+          <TypeMotto />
+          <NowCard />
+        </div>
+      </ScrollReveal>
+
+      <ScrollReveal delay={150}>
         <ContributionGraph />
       </ScrollReveal>
     </div>

@@ -18,8 +18,9 @@ export default function ParticleField({ className = "" }) {
   const mouseRef = useRef({ x: -9999, y: -9999 });
   const colorRef = useRef({ rgb: "74, 124, 255", alpha: 0.42 });
 
-  const DENSITY = 16000;
-  const LINK_DIST = 130;
+  const DENSITY = 20000;
+  const LINK_DIST = 110;
+  const MAX_PARTICLES = 70;
 
   const readParticleColor = useCallback(() => {
     const style = window.getComputedStyle(document.documentElement);
@@ -58,8 +59,8 @@ export default function ParticleField({ className = "" }) {
 
     // 初始化粒子（resize 后数量不匹配时重建）
     const count = Math.min(
-      110,
-      Math.max(34, Math.floor((width * height) / DENSITY)),
+      MAX_PARTICLES,
+      Math.max(24, Math.floor((width * height) / DENSITY)),
     );
     if (particlesRef.current.length !== count) {
       particlesRef.current = Array.from({ length: count }, () => ({
@@ -101,20 +102,29 @@ export default function ParticleField({ className = "" }) {
       ctx.fill();
     }
 
-    // 连线
+    // 连线（优化：限制每个粒子的连线数）
     ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.5})`;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 0.8;
+    const maxLinksPerParticle = 3;
     for (let i = 0; i < particles.length; i += 1) {
-      for (let j = i + 1; j < particles.length; j += 1) {
+      let links = 0;
+      for (
+        let j = i + 1;
+        j < particles.length && links < maxLinksPerParticle;
+        j += 1
+      ) {
         const a = particles[i];
         const b = particles[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < LINK_DIST) {
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.globalAlpha = (1 - dist / LINK_DIST) * alpha;
+          ctx.globalAlpha = (1 - dist / LINK_DIST) * alpha * 0.6;
           ctx.stroke();
+          links++;
         }
       }
     }

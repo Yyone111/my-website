@@ -11,8 +11,8 @@ import useVisibility from "../hooks/useVisibility";
  * - 尊重 prefers-reduced-motion
  */
 
-const TRAIL_MAX = 28;
-const BURST_COUNT = 12;
+const TRAIL_MAX = 18;
+const BURST_COUNT = 8;
 
 function makeTrail(x, y) {
   return {
@@ -49,61 +49,55 @@ export default function CursorGlow() {
   const mouseRef = useRef({ x: -200, y: -200, active: false });
   const trailRef = useRef([]);
 
-  const draw = useCallback(
-    (ctx, w, h) => {
-      ctx.clearRect(0, 0, w, h);
-      const { x, y, active } = mouseRef.current;
-      const trail = trailRef.current;
+  const draw = useCallback((ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const { x, y, active } = mouseRef.current;
+    const trail = trailRef.current;
 
-      // 更新粒子
-      for (let i = trail.length - 1; i >= 0; i--) {
-        const p = trail[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.02; // 微重力
-        p.life -= p.decay;
-        if (p.life <= 0) {
-          trail.splice(i, 1);
-        }
+    // 更新粒子
+    for (let i = trail.length - 1; i >= 0; i--) {
+      const p = trail[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.02; // 微重力
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        trail.splice(i, 1);
       }
+    }
 
-      // 绘制拖尾粒子
-      for (const p of trail) {
-        const alpha = p.life * 0.6;
-        const size = p.size * p.life;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 80%, 70%, ${alpha})`;
-        ctx.fill();
-      }
+    // 绘制拖尾粒子
+    for (const p of trail) {
+      const alpha = p.life * 0.6;
+      const size = p.size * p.life;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${p.hue}, 80%, 70%, ${alpha})`;
+      ctx.fill();
+    }
 
-      // 绘制光标光晕
-      if (active) {
-        const glowRadius = 120;
-        const gradient = ctx.createRadialGradient(
-          x, y, 0,
-          x, y, glowRadius,
-        );
-        gradient.addColorStop(0, "hsla(230, 80%, 70%, 0.12)");
-        gradient.addColorStop(0.3, "hsla(260, 70%, 65%, 0.06)");
-        gradient.addColorStop(1, "hsla(260, 70%, 65%, 0)");
-        ctx.beginPath();
-        ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
-        ctx.fillStyle = gradient;
-        ctx.fill();
+    // 绘制光标光晕
+    if (active) {
+      const glowRadius = 120;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, glowRadius);
+      gradient.addColorStop(0, "hsla(230, 80%, 70%, 0.12)");
+      gradient.addColorStop(0.3, "hsla(260, 70%, 65%, 0.06)");
+      gradient.addColorStop(1, "hsla(260, 70%, 65%, 0)");
+      ctx.beginPath();
+      ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
 
-        // 内核亮点
-        const core = ctx.createRadialGradient(x, y, 0, x, y, 18);
-        core.addColorStop(0, "hsla(220, 90%, 85%, 0.25)");
-        core.addColorStop(1, "hsla(220, 90%, 85%, 0)");
-        ctx.beginPath();
-        ctx.arc(x, y, 18, 0, Math.PI * 2);
-        ctx.fillStyle = core;
-        ctx.fill();
-      }
-    },
-    [],
-  );
+      // 内核亮点
+      const core = ctx.createRadialGradient(x, y, 0, x, y, 18);
+      core.addColorStop(0, "hsla(220, 90%, 85%, 0.25)");
+      core.addColorStop(1, "hsla(220, 90%, 85%, 0)");
+      ctx.beginPath();
+      ctx.arc(x, y, 18, 0, Math.PI * 2);
+      ctx.fillStyle = core;
+      ctx.fill();
+    }
+  }, []);
 
   useCanvasAnimation(canvasRef, draw, { reduced, visible });
 
@@ -118,7 +112,7 @@ export default function CursorGlow() {
       mouseRef.current.active = true;
 
       const now = performance.now();
-      if (now - lastTrailTime > 28) {
+      if (now - lastTrailTime > 40) {
         lastTrailTime = now;
         const trail = trailRef.current;
         trail.push(makeTrail(e.clientX, e.clientY));
@@ -153,10 +147,6 @@ export default function CursorGlow() {
   if (reduced) return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="cursor-glow-canvas"
-      aria-hidden="true"
-    />
+    <canvas ref={canvasRef} className="cursor-glow-canvas" aria-hidden="true" />
   );
 }
