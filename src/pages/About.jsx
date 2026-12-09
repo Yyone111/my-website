@@ -1,7 +1,6 @@
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
 import ScrollZoomText from "../components/ScrollZoomText";
-import StickyScrollSection from "../components/StickyScrollSection";
 import { MILESTONES } from "../data";
 
 const PRINCIPLES = [
@@ -76,46 +75,39 @@ export default function About({ onNavigate }) {
           </div>
         </section>
 
-        <div className="about-side">
-          <section
-            className="function-card about-cta reveal"
-            style={{ "--i": 2 }}
+        <section
+          className="function-card about-cta reveal"
+          style={{ "--i": 2 }}
+        >
+          <p className="page-head-kicker">OPEN TO WORK</p>
+          <h4 className="about-cta-title">有想法想聊聊？</h4>
+          <p className="about-cta-text">
+            无论是合作、外包还是纯粹的技术交流，都欢迎直接找我。
+          </p>
+          <button
+            type="button"
+            className="hero-btn"
+            onClick={() => onNavigate("contact")}
           >
-            <p className="page-head-kicker">OPEN TO WORK</p>
-            <h4 className="about-cta-title">有想法想聊聊？</h4>
-            <p className="about-cta-text">
-              无论是合作、外包还是纯粹的技术交流，都欢迎直接找我。
-            </p>
-            <button
-              type="button"
-              className="hero-btn"
-              onClick={() => onNavigate("contact")}
-            >
-              联系我 <UiIcon name="arrow" className="hero-btn-icon" />
-            </button>
-          </section>
-
-          {/* Apple 风格：粘性滚动叙事 — 原则卡片 */}
-          <StickyScrollSection
-            className="about-principles-sticky"
-            heightPerPanel={70}
-            panels={PRINCIPLES.map((item) => (
-              <section
-                className="function-card principle-card"
-                key={item.title}
-              >
-                <span className="principle-icon">
-                  <UiIcon name={item.icon} />
-                </span>
-                <div className="principle-body">
-                  <h4 className="principle-title">{item.title}</h4>
-                  <p className="principle-text">{item.text}</p>
-                </div>
-              </section>
-            ))}
-          />
-        </div>
+            联系我 <UiIcon name="arrow" className="hero-btn-icon" />
+          </button>
+        </section>
       </div>
+
+      {/* 做事原则：三列卡片 */}
+      <section className="about-principles-grid reveal" style={{ "--i": 3 }}>
+        {PRINCIPLES.map((item) => (
+          <div className="function-card principle-card" key={item.title}>
+            <span className="principle-icon">
+              <UiIcon name={item.icon} />
+            </span>
+            <div className="principle-body">
+              <h4 className="principle-title">{item.title}</h4>
+              <p className="principle-text">{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </section>
 
       <section className="function-card reveal" style={{ "--i": 6 }}>
         <header className="card-header">
