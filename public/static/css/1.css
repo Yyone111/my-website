@@ -9841,6 +9841,7 @@ a:focus-visible,
 .hero-actions {
   gap: 16px !important;
   margin-bottom: 0 !important;
+  justify-content: center !important;
 }
 
 .hero-btn {
@@ -9920,50 +9921,53 @@ a:focus-visible,
   );
 }
 
-/* 格言区域：简洁卡片 */
-.motto-section {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 20px;
-  max-width: 900px;
-  margin: 0 auto 60px;
-  padding: 0 20px;
+/* 格言区域：两卡等高并排 */
+.motto-anchor {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 20px !important;
+  max-width: 900px !important;
+  margin: 0 auto 60px !important;
+  padding: 0 20px !important;
 }
 
-.motto-section .type-motto,
-.motto-section .now-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-  padding: 40px;
+.motto-anchor .motto-section {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  display: block !important;
 }
 
-.motto-section .type-motto {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-/* 贡献图：更圆润的卡片 */
-.contribution-graph {
-  max-width: 900px;
-  margin: 0 auto 60px;
-  padding: 0 20px;
-}
-
-.contribution-graph .function-card {
+.motto-anchor .motto-card,
+.motto-anchor .now-card {
+  height: 100%;
   background: rgba(255, 255, 255, 0.7) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 24px !important;
   border: 1px solid rgba(255, 255, 255, 0.5) !important;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04) !important;
+}
+
+.motto-anchor .motto-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px !important;
+}
+
+/* 贡献图：更圆润的卡片 */
+.contrib-graph {
+  max-width: 900px !important;
+  margin: 0 auto 60px !important;
   padding: 32px !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04) !important;
 }
 
 /* 暗色模式适配 */
@@ -10043,25 +10047,53 @@ a:focus-visible,
 
   .stats-bar {
     flex-direction: column;
-    gap: 24px;
-    padding: 28px 24px;
-    margin-bottom: 40px;
+    gap: 0;
+    padding: 8px 24px;
+    margin-bottom: 36px;
+    max-width: 340px;
   }
 
   .stats-bar .stat-item {
-    padding: 0;
+    flex: none;
+    flex-direction: row;
+    justify-content: center;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .stats-bar .stat-item:last-child {
+    border-bottom: none;
+  }
+
+  .stats-bar .stat-value {
+    font-size: 26px !important;
+  }
+
+  .stats-bar .stat-label {
+    font-size: 13px !important;
   }
 
   .stat-divider {
-    position: static;
-    width: 40%;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(0, 0, 0, 0.1),
-      transparent
-    );
+    display: none;
+  }
+
+  /* 格言 + 此刻：窄屏折叠为单列，避免两栏挤压裁切 */
+  .motto-anchor {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    margin-bottom: 36px !important;
+  }
+
+  .motto-anchor .motto-card {
+    padding: 28px !important;
+  }
+
+  .contrib-graph {
+    padding: 20px !important;
+    margin-bottom: 36px !important;
   }
 
   [data-theme="dark"] .stat-divider {
