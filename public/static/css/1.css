@@ -10911,3 +10911,573 @@ a:focus-visible,
     padding: 24px !important;
   }
 }
+
+/* ==========================================================================
+   卡片视觉重构：作品 / 技能 / 关于
+   —— 统一为「亮色毛玻璃 + 细边 + 轻投影」，去掉旧版紫色悬停光晕与白底白字标签
+   ========================================================================== */
+
+/* ---- 1. 统一卡片表面 ---- */
+.projects-page-grid > .project-card,
+.skill-group-grid > .skill-group-card,
+.about-layout > .function-card,
+.about-principles-grid > .principle-card,
+.page-shell > .function-card {
+  background: rgba(255, 255, 255, 0.8) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
+  backdrop-filter: blur(18px) saturate(1.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.04),
+    0 18px 44px -22px rgba(18, 32, 58, 0.18) !important;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease !important;
+}
+
+.projects-page-grid > .project-card:hover,
+.skill-group-grid > .skill-group-card:hover,
+.about-layout > .function-card:hover,
+.about-principles-grid > .principle-card:hover,
+.page-shell > .function-card:hover {
+  border-color: rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 2px 4px rgba(18, 32, 58, 0.05),
+    0 30px 64px -26px rgba(18, 32, 58, 0.24) !important;
+}
+
+/* 去掉早期叠加的白色渐变罩层与紫色光斑，避免悬停时整卡发白 */
+.projects-page-grid > .project-card::before,
+.skill-group-grid > .skill-group-card::before,
+.about-layout > .function-card::before,
+.about-principles-grid > .principle-card::before,
+.page-shell > .function-card::before,
+.projects-page-grid > .project-card .spotlight-card-glow {
+  display: none !important;
+}
+
+/* 普通卡片：悬停轻微抬升 */
+.skill-group-grid > .skill-group-card:hover,
+.about-layout > .function-card:hover,
+.about-principles-grid > .principle-card:hover,
+.page-shell > .function-card:hover {
+  transform: translateY(-4px) !important;
+}
+
+/* ---- 2. 作品卡 ---- */
+.projects-page-grid {
+  gap: 22px !important;
+}
+
+/* 关掉 3D 倾斜，保留干净的抬升；同时避免多张卡同时 blur 造成掉帧 */
+.projects-page-grid > .project-card.tilt-card {
+  transform: none !important;
+  will-change: auto;
+}
+
+.projects-page-grid > .project-card.tilt-card:hover {
+  transform: translateY(-4px) !important;
+}
+
+.projects-page-grid .project-image {
+  height: 200px !important;
+  background-image:
+    radial-gradient(
+      120% 130% at 8% 0%,
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0) 58%
+    ),
+    radial-gradient(
+      110% 110% at 96% 108%,
+      rgba(0, 0, 0, 0.32),
+      rgba(0, 0, 0, 0) 62%
+    ) !important;
+}
+
+/* 封面上旧的流光扫过与暗角层，改用上面更克制的渐变 */
+.projects-page-grid .project-image::before,
+.projects-page-grid .project-image::after {
+  display: none !important;
+}
+
+.projects-page-grid .project-cover-icon {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 28px -10px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease !important;
+}
+
+.projects-page-grid .project-cover-icon .ui-icon {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.projects-page-grid > .project-card:hover .project-cover-icon {
+  transform: scale(1.06) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+
+.projects-page-grid .project-cover-meta {
+  position: absolute !important;
+  left: 16px !important;
+  bottom: 14px !important;
+  top: auto !important;
+  padding: 5px 12px !important;
+  border-radius: 980px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em;
+  background: rgba(15, 23, 42, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.projects-page-grid .project-cover-year {
+  position: absolute !important;
+  right: 16px !important;
+  top: 14px !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.projects-page-grid .project-info {
+  padding: 20px 22px 22px !important;
+}
+
+.projects-page-grid .project-title-row {
+  align-items: center !important;
+  margin-bottom: 8px !important;
+}
+
+.projects-page-grid .project-info h4 {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #1d1d1f !important;
+}
+
+.projects-page-grid .project-category {
+  padding: 3px 10px !important;
+  border-radius: 980px !important;
+  font-size: 11px !important;
+  background: rgba(0, 0, 0, 0.045) !important;
+  border: 1px solid transparent !important;
+  color: #6e6e73 !important;
+}
+
+.projects-page-grid .project-desc {
+  margin-bottom: 16px !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+  color: #6e6e73 !important;
+}
+
+/* 修正：旧样式让标签是「白底白字」，在白色卡片上完全看不见 */
+.projects-page-grid .project-tags {
+  gap: 6px !important;
+  margin-bottom: 0 !important;
+}
+
+.projects-page-grid .project-tags span {
+  padding: 5px 11px !important;
+  border-radius: 980px !important;
+  font-size: 11.5px !important;
+  background: rgba(0, 0, 0, 0.045) !important;
+  border: 1px solid rgba(0, 0, 0, 0.04) !important;
+  color: #424245 !important;
+}
+
+/* ---- 3. 技能卡 ---- */
+.skill-group-grid {
+  gap: 22px !important;
+}
+
+.skill-group-grid > .skill-group-card {
+  padding: 28px !important;
+}
+
+.skill-group-grid .card-header {
+  margin-bottom: 14px !important;
+}
+
+.skill-group-grid .card-icon {
+  width: 42px !important;
+  height: 42px !important;
+  margin-right: 12px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(
+    135deg,
+    rgba(79, 124, 255, 0.16),
+    rgba(79, 124, 255, 0.05)
+  ) !important;
+  border: 1px solid rgba(79, 124, 255, 0.14) !important;
+  color: #3d63d8 !important;
+}
+
+.skill-group-grid .card-icon .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.skill-group-grid .card-title {
+  font-size: 16.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #1d1d1f !important;
+}
+
+.skill-group-desc {
+  margin: 0 0 20px !important;
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+  color: #6e6e73 !important;
+}
+
+.skill-detail-list {
+  gap: 18px !important;
+}
+
+.skill-detail-name {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #1d1d1f !important;
+}
+
+.skill-detail-level {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #3d63d8 !important;
+}
+
+.skill-detail-level::after {
+  content: "%";
+  margin-left: 1px;
+  font-size: 0.85em;
+  opacity: 0.55;
+}
+
+.skill-detail-bar {
+  height: 6px !important;
+  border-radius: 980px !important;
+  background: rgba(0, 0, 0, 0.07) !important;
+}
+
+.skill-detail-bar span {
+  border-radius: 980px !important;
+  background: linear-gradient(90deg, #4f7cff, #7fb0ff) !important;
+}
+
+.skill-detail-note {
+  margin-top: 7px !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  color: #86868b !important;
+}
+
+/* 技能说明卡 */
+.skill-legend {
+  gap: 14px !important;
+}
+
+.skill-legend-item {
+  padding: 16px 18px !important;
+  border-radius: 16px !important;
+  background: rgba(0, 0, 0, 0.025) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.skill-legend-item strong {
+  font-size: 16px !important;
+  color: #1d1d1f !important;
+}
+
+.skill-legend-item span {
+  font-size: 12.5px !important;
+  color: #6e6e73 !important;
+}
+
+/* ---- 4. 关于卡 ---- */
+.about-layout {
+  gap: 22px !important;
+}
+
+.about-layout > .about-intro {
+  padding: 34px !important;
+}
+
+.about-story {
+  gap: 14px !important;
+  margin-bottom: 22px !important;
+}
+
+.about-story p {
+  font-size: 15px !important;
+  line-height: 1.85 !important;
+  color: #424245 !important;
+}
+
+.about-facts {
+  gap: 10px 18px !important;
+  padding-top: 18px !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.about-facts span {
+  font-size: 12.5px !important;
+  color: #6e6e73 !important;
+}
+
+.about-facts .ui-icon {
+  width: 14px;
+  height: 14px;
+  color: #86868b !important;
+}
+
+/* 关于页右栏 CTA：浅蓝渐变，与白色卡片区分 */
+.about-layout .about-cta {
+  padding: 32px !important;
+  border-color: rgba(79, 124, 255, 0.14) !important;
+  background: linear-gradient(155deg, #f1f6ff, #e4eeff) !important;
+  justify-content: center !important;
+}
+
+.about-cta-title {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #1d1d1f !important;
+}
+
+.about-cta-text {
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
+  color: #5f6b7c !important;
+}
+
+/* 做事原则 */
+.about-principles-grid {
+  gap: 22px !important;
+}
+
+.about-principles-grid .principle-card {
+  gap: 14px !important;
+  padding: 28px !important;
+}
+
+.about-principles-grid .principle-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(79, 124, 255, 0.14),
+    rgba(79, 124, 255, 0.04)
+  ) !important;
+  border: 1px solid rgba(79, 124, 255, 0.12) !important;
+  color: #3d63d8 !important;
+}
+
+.about-principles-grid .principle-icon .ui-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.about-principles-grid .principle-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #1d1d1f !important;
+}
+
+.about-principles-grid .principle-text {
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+  color: #6e6e73 !important;
+}
+
+/* 里程碑卡 */
+.page-shell > .function-card {
+  padding: 32px !important;
+}
+
+.page-shell > .function-card .card-title {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  color: #1d1d1f !important;
+}
+
+.milestone-list {
+  gap: 22px 32px !important;
+}
+
+.milestone-item {
+  padding-left: 20px !important;
+}
+
+.milestone-dot {
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-color: #5f9e3a;
+  box-shadow: 0 0 0 4px rgba(95, 158, 58, 0.12);
+}
+
+.milestone-period {
+  font-size: 11.5px;
+  color: #5f9e3a;
+}
+
+.milestone-title {
+  font-size: 15px !important;
+  color: #1d1d1f !important;
+}
+
+.milestone-text {
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+  color: #6e6e73 !important;
+}
+
+.milestone-tag {
+  padding: 3px 9px;
+  font-size: 10.5px;
+  border-color: transparent !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: #6e6e73 !important;
+}
+
+/* ---- 5. 暗色模式 ---- */
+[data-theme="dark"] .projects-page-grid > .project-card,
+[data-theme="dark"] .skill-group-grid > .skill-group-card,
+[data-theme="dark"] .about-layout > .function-card,
+[data-theme="dark"] .about-principles-grid > .principle-card,
+[data-theme="dark"] .page-shell > .function-card {
+  background: rgba(30, 30, 35, 0.74) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 22px 48px -22px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .projects-page-grid .project-info h4,
+[data-theme="dark"] .skill-group-grid .card-title,
+[data-theme="dark"] .about-principles-grid .principle-title,
+[data-theme="dark"] .about-cta-title,
+[data-theme="dark"] .page-shell > .function-card .card-title,
+[data-theme="dark"] .skill-detail-name,
+[data-theme="dark"] .milestone-title {
+  color: #f5f5f7 !important;
+}
+
+[data-theme="dark"] .projects-page-grid .project-desc,
+[data-theme="dark"] .skill-group-desc,
+[data-theme="dark"] .skill-detail-note,
+[data-theme="dark"] .about-principles-grid .principle-text,
+[data-theme="dark"] .about-cta-text,
+[data-theme="dark"] .milestone-text,
+[data-theme="dark"] .about-facts span,
+[data-theme="dark"] .skill-legend-item span {
+  color: #a1a1a6 !important;
+}
+
+[data-theme="dark"] .projects-page-grid .project-category,
+[data-theme="dark"] .projects-page-grid .project-tags span,
+[data-theme="dark"] .milestone-tag {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #d2d2d7 !important;
+}
+
+[data-theme="dark"] .skill-legend-item {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .skill-legend-item strong {
+  color: #f5f5f7 !important;
+}
+
+[data-theme="dark"] .skill-detail-bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .about-facts {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .about-layout .about-cta {
+  background: linear-gradient(
+    155deg,
+    rgba(42, 46, 58, 0.92),
+    rgba(28, 30, 38, 0.92)
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ---- 6. 响应式 ---- */
+@media (max-width: 840px) {
+  .projects-page-grid,
+  .skill-group-grid,
+  .about-principles-grid {
+    gap: 18px !important;
+  }
+
+  .projects-page-grid .project-image {
+    height: 168px !important;
+  }
+
+  .projects-page-grid .project-info {
+    padding: 18px 18px 20px !important;
+  }
+
+  .skill-group-grid > .skill-group-card {
+    padding: 22px !important;
+  }
+
+  .about-layout > .about-intro,
+  .about-layout .about-cta,
+  .page-shell > .function-card {
+    padding: 24px !important;
+  }
+
+  .skill-legend {
+    grid-template-columns: 1fr !important;
+  }
+
+  .milestone-list {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+}
+
+/* ---- 7. 减少动效偏好：去掉抬升过渡 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .projects-page-grid > .project-card,
+  .skill-group-grid > .skill-group-card,
+  .about-layout > .function-card,
+  .about-principles-grid > .principle-card,
+  .page-shell > .function-card {
+    transition: none !important;
+  }
+
+  .projects-page-grid > .project-card:hover,
+  .skill-group-grid > .skill-group-card:hover,
+  .about-layout > .function-card:hover,
+  .about-principles-grid > .principle-card:hover,
+  .page-shell > .function-card:hover {
+    transform: none !important;
+  }
+}
