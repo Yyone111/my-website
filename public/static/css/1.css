@@ -11481,3 +11481,273 @@ a:focus-visible,
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   作品页重构 v2：主推大卡 + 双列网格 + 封面构图 + 入场动画
+   ========================================================================== */
+
+/* ---- 网格：第一张横跨两列作为主推 ---- */
+.projects-page-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 24px !important;
+  counter-reset: project-card;
+}
+
+.projects-page-grid > .project-card {
+  counter-increment: project-card;
+  transform: none !important;
+}
+
+.projects-page-grid > .project-card:hover {
+  transform: translateY(-6px) !important;
+}
+
+/* 卡片内部容器：纵向排列，负责入场动画 */
+.projects-page-grid .project-card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  animation: projectCardEnter 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes projectCardEnter {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---- 封面：色彩底 + 光晕 + 巨号序号 + 玻璃图标 ---- */
+.projects-page-grid .project-image {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 210px !important;
+  overflow: hidden;
+  background: var(--tone, #3f6cac) !important;
+}
+
+/* 光晕层：可单独缩放，悬停时缓慢推近 */
+.projects-page-grid .project-image::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(
+      120% 130% at 8% 0%,
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0) 58%
+    ),
+    radial-gradient(
+      110% 110% at 96% 108%,
+      rgba(0, 0, 0, 0.34),
+      rgba(0, 0, 0, 0) 62%
+    );
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 巨号序号：由 CSS 计数器生成，筛选后自动重排 */
+.projects-page-grid .project-image::before {
+  content: counter(project-card, decimal-leading-zero);
+  display: block !important;
+  position: absolute;
+  right: 14px;
+  bottom: -6px;
+  z-index: 1;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    sans-serif;
+  font-size: 92px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.16);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+
+.projects-page-grid > .project-card:hover .project-image::after {
+  transform: scale(1.08);
+}
+
+.projects-page-grid .project-cover-icon {
+  position: relative;
+  z-index: 2;
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 20px !important;
+}
+
+.projects-page-grid .project-cover-icon .ui-icon {
+  width: 27px !important;
+  height: 27px !important;
+}
+
+.projects-page-grid .project-cover-meta {
+  z-index: 3;
+}
+
+.projects-page-grid .project-cover-year {
+  z-index: 3;
+}
+
+.projects-page-grid > .project-card:hover .project-cover-icon {
+  transform: translateY(-4px) scale(1.05) !important;
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+
+/* ---- 文字区 ---- */
+.projects-page-grid .project-info {
+  padding: 22px 24px 24px !important;
+}
+
+.projects-page-grid .project-info h4 {
+  font-size: 18px !important;
+}
+
+.projects-page-grid .project-desc {
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
+}
+
+/* ---- 横版主推卡：左图右文 ---- */
+.projects-page-grid > .project-card.is-wide {
+  grid-column: 1 / -1 !important;
+}
+
+.projects-page-grid > .project-card.is-wide .project-card-body {
+  flex-direction: row;
+}
+
+.projects-page-grid > .project-card.is-wide .project-image {
+  flex: 0 0 46%;
+  height: auto !important;
+  min-height: 320px;
+}
+
+/* 首张主推卡再高一档，形成明确的主次关系 */
+.projects-page-grid > .project-card.is-wide:first-child .project-image {
+  min-height: 380px;
+}
+
+.projects-page-grid > .project-card.is-wide .project-image::before {
+  right: 24px;
+  bottom: -16px;
+  font-size: 148px;
+}
+
+.projects-page-grid > .project-card.is-wide .project-cover-icon {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 26px !important;
+}
+
+.projects-page-grid > .project-card.is-wide .project-cover-icon .ui-icon {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.projects-page-grid > .project-card.is-wide .project-info {
+  flex: 1;
+  justify-content: center;
+  padding: 40px 44px !important;
+}
+
+.projects-page-grid > .project-card.is-wide .project-title-row {
+  justify-content: flex-start !important;
+  gap: 14px;
+}
+
+.projects-page-grid > .project-card.is-wide .project-info h4 {
+  font-size: 28px !important;
+  letter-spacing: -0.02em !important;
+}
+
+.projects-page-grid > .project-card.is-wide .project-desc {
+  flex: 0 0 auto !important;
+  max-width: 46ch;
+  margin-bottom: 20px !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+
+.projects-page-grid > .project-card.is-wide .project-tags span {
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+}
+
+/* ---- 暗色模式：序号与光晕降一档 ---- */
+[data-theme="dark"] .projects-page-grid .project-image::before {
+  color: rgba(255, 255, 255, 0.12);
+}
+
+/* ---- 响应式：主推卡退回纵向 ---- */
+@media (max-width: 840px) {
+  .projects-page-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  .projects-page-grid > .project-card.is-wide {
+    grid-column: auto !important;
+  }
+
+  .projects-page-grid > .project-card.is-wide .project-card-body {
+    flex-direction: column;
+  }
+
+  .projects-page-grid > .project-card.is-wide .project-image {
+    flex: none;
+    height: 190px !important;
+    min-height: 0;
+  }
+
+  .projects-page-grid > .project-card.is-wide:first-child .project-image {
+    min-height: 0;
+  }
+
+  .projects-page-grid > .project-card.is-wide .project-image::before {
+    right: 16px;
+    bottom: -4px;
+    font-size: 104px;
+  }
+
+  .projects-page-grid > .project-card.is-wide .project-info {
+    padding: 22px !important;
+  }
+
+  .projects-page-grid > .project-card.is-wide .project-info h4 {
+    font-size: 20px !important;
+  }
+
+  .projects-page-grid > .project-card.is-wide .project-desc {
+    font-size: 13.5px !important;
+  }
+}
+
+/* ---- 减少动效偏好 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .projects-page-grid .project-card-body {
+    animation: none !important;
+  }
+
+  .projects-page-grid .project-image::after {
+    transition: none !important;
+  }
+
+  .projects-page-grid > .project-card:hover,
+  .projects-page-grid > .project-card:hover .project-cover-icon {
+    transform: none !important;
+  }
+}

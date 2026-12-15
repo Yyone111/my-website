@@ -2,16 +2,12 @@ import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
-import SpotlightCard from "../components/SpotlightCard";
-import ScrollZoomText from "../components/ScrollZoomText";
-import useTiltCards from "../hooks/useTiltCards";
 import { PROJECTS } from "../data";
 
 const ALL = "全部";
 
 export default function Projects() {
   const [active, setActive] = useState<string>(ALL);
-  const projectsRef = useTiltCards(true);
 
   const categories = useMemo(
     () => [ALL, ...Array.from(new Set(PROJECTS.map((p) => p.category)))],
@@ -25,6 +21,9 @@ export default function Projects() {
         : PROJECTS.filter((project) => project.category === active),
     [active],
   );
+
+  // 首张固定做横版主推；剩余卡片数为奇数时，最后一张也铺满，避免网格右侧留空
+  const wideLast = list.length > 1 && list.length % 2 === 0;
 
   return (
     <div className="page-shell">
@@ -55,51 +54,44 @@ export default function Projects() {
         ))}
       </div>
 
-      {/* Apple 风格：滚动缩放过渡标题 */}
-      <ScrollZoomText
-        className="projects-scroll-title"
-        fromScale={0.5}
-        toScale={1}
-      >
-        每个项目，都是一次真实问题的解答。
-      </ScrollZoomText>
-
-      <div className="projects-grid projects-page-grid" ref={projectsRef}>
+      {/* key 绑定筛选值：切换分类时整组重挂载，入场动画会重新播放 */}
+      <div className="projects-grid projects-page-grid" key={active}>
         {list.map((project, index) => (
-          <SpotlightCard
+          <article
             key={project.key}
-            className="project-card tilt-card reveal"
-            style={{ "--i": index + 2 } as CSSProperties}
+            className={`project-card ${
+              index === 0 || (wideLast && index === list.length - 1)
+                ? "is-wide"
+                : ""
+            }`}
+            style={{ "--i": index } as CSSProperties}
           >
-            <div
-              className="project-image"
-              role="presentation"
-              style={
-                {
-                  background: project.tone,
-                  "--tone": project.tone,
-                } as CSSProperties
-              }
-            >
-              <span className="project-cover-icon">
-                <UiIcon name={project.icon} />
-              </span>
-              <span className="project-cover-meta">{project.meta}</span>
-              <span className="project-cover-year">{project.year}</span>
-            </div>
-            <div className="project-info">
-              <div className="project-title-row">
-                <h4>{project.title}</h4>
-                <span className="project-category">{project.category}</span>
+            <div className="project-card-body">
+              <div
+                className="project-image"
+                role="presentation"
+                style={{ "--tone": project.tone } as CSSProperties}
+              >
+                <span className="project-cover-icon">
+                  <UiIcon name={project.icon} />
+                </span>
+                <span className="project-cover-meta">{project.meta}</span>
+                <span className="project-cover-year">{project.year}</span>
               </div>
-              <p className="project-desc">{project.detail}</p>
-              <div className="project-tags">
-                {project.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
+              <div className="project-info">
+                <div className="project-title-row">
+                  <h4>{project.title}</h4>
+                  <span className="project-category">{project.category}</span>
+                </div>
+                <p className="project-desc">{project.detail}</p>
+                <div className="project-tags">
+                  {project.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
               </div>
             </div>
-          </SpotlightCard>
+          </article>
         ))}
       </div>
     </div>
