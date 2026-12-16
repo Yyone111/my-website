@@ -22,9 +22,6 @@ export default function Projects() {
     [active],
   );
 
-  // 首张固定做横版主推；剩余卡片数为奇数时，最后一张也铺满，避免网格右侧留空
-  const wideLast = list.length > 1 && list.length % 2 === 0;
-
   return (
     <div className="page-shell">
       <PageHeader
@@ -59,11 +56,7 @@ export default function Projects() {
         {list.map((project, index) => (
           <article
             key={project.key}
-            className={`project-card ${
-              index === 0 || (wideLast && index === list.length - 1)
-                ? "is-wide"
-                : ""
-            }`}
+            className="project-card"
             style={{ "--i": index } as CSSProperties}
           >
             <div className="project-card-body">
