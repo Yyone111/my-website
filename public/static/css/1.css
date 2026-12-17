@@ -11743,3 +11743,788 @@ a:focus-visible,
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   子页面优化 v5：技能 / 关于 / 联系 统一到「精致小卡」视觉语言
+   —— 与作品页 v4 一致：白底、细边、浅色调封面、紧凑排版、轻投影
+   ========================================================================== */
+
+/* ---- 1. 技能页 ---- */
+.skill-group-grid > .skill-group-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 10px 24px -18px rgba(18, 32, 58, 0.18) !important;
+}
+
+.skill-group-grid > .skill-group-card:hover {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 18px 40px -26px rgba(18, 32, 58, 0.32) !important;
+}
+
+.skill-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 22px 16px;
+  border-radius: 20px 20px 0 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone, #3f6cac) 12%, #ffffff) 0%,
+    #ffffff 82%
+  );
+}
+
+.skill-group-icon {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--tone, #3f6cac) 14%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--tone, #3f6cac) 20%, transparent);
+  color: var(--tone, #3f6cac);
+}
+
+.skill-group-icon .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.skill-group-heading {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.skill-group-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+.skill-group-head .skill-group-desc {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  color: #6e6e73 !important;
+}
+
+.skill-group-meta {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 3px 9px;
+  border-radius: 980px;
+  background: rgba(15, 23, 42, 0.045);
+  color: #6e6e73;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.skill-group-grid .skill-detail-list {
+  padding: 18px 22px 22px;
+  gap: 16px !important;
+}
+
+.skill-group-grid .skill-detail-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.skill-group-grid .skill-detail-name {
+  flex: 0 0 auto;
+}
+
+.skill-group-grid .skill-detail-head .skill-detail-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  color: #86868b !important;
+}
+
+.skill-group-grid .skill-detail-head .skill-detail-level {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--tone, #3f6cac) !important;
+}
+
+.skill-group-grid .skill-detail-bar span {
+  background: linear-gradient(
+    90deg,
+    var(--tone, #3f6cac),
+    color-mix(in srgb, var(--tone, #3f6cac) 55%, #ffffff)
+  ) !important;
+}
+
+.skill-group-grid .skill-detail-item:hover .skill-detail-bar span {
+  filter: brightness(1.05);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone, #3f6cac) 35%, transparent);
+}
+
+/* 技能说明：压缩为紧凑横条 */
+.page-shell > .function-card.skill-legend-card {
+  padding: 20px 24px !important;
+}
+
+.skill-legend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.skill-legend-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+.skill-legend-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #86868b;
+}
+
+.skill-legend-card .skill-legend {
+  gap: 10px !important;
+}
+
+.skill-legend-card .skill-legend-item {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 11px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(15, 23, 42, 0.025) !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+}
+
+.skill-legend-card .skill-legend-item strong {
+  flex: 0 0 auto;
+  font-size: 13.5px !important;
+}
+
+.skill-legend-card .skill-legend-item span {
+  flex: 1 1 120px;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+/* ---- 2. 关于页 ---- */
+.about-quote {
+  margin: 0 auto 4px;
+  padding: 4px 20px 2px;
+  max-width: 760px;
+  text-align: center;
+}
+
+.about-quote::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 2px;
+  margin: 0 auto 14px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #7bbf52, #4f7cff);
+}
+
+.about-quote blockquote {
+  margin: 0;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: #1d1d1f;
+}
+
+.about-quote figcaption {
+  margin-top: 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #a1a1a6;
+}
+
+.about-page .about-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 16px;
+  margin-top: auto;
+  border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+
+.about-page .about-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 980px;
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  font-size: 12px !important;
+  color: #5b6472 !important;
+  white-space: nowrap;
+}
+
+.about-page .about-facts .ui-icon {
+  width: 13px;
+  height: 13px;
+  color: #86868b !important;
+}
+
+/* 原则卡：编号 + 轻卡片 */
+.about-principles-grid {
+  counter-reset: principle;
+}
+
+.about-principles-grid > .principle-card {
+  position: relative;
+  counter-increment: principle;
+  border-radius: 20px !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  background: #ffffff !important;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 10px 24px -18px rgba(18, 32, 58, 0.18) !important;
+}
+
+.about-principles-grid > .principle-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 18px 40px -26px rgba(18, 32, 58, 0.32) !important;
+}
+
+.about-principles-grid > .principle-card::after {
+  content: "0" counter(principle);
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(15, 23, 42, 0.16);
+}
+
+.about-principles-grid .principle-icon {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 14px !important;
+}
+
+.about-principles-grid .principle-title {
+  font-size: 15.5px !important;
+}
+
+.about-principles-grid .principle-text {
+  font-size: 12.5px !important;
+}
+
+.about-layout > .about-intro:hover {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 18px 40px -26px rgba(18, 32, 58, 0.32) !important;
+}
+
+/* 里程碑卡：收紧留白，与上方卡片同款 */
+.page-shell > .function-card.about-milestones {
+  padding: 24px 28px !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 10px 24px -18px rgba(18, 32, 58, 0.18) !important;
+}
+
+.about-milestones .card-header {
+  margin-bottom: 16px;
+}
+
+/* ---- 3. 联系页 ---- */
+.contact-channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.contact-channel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 10px 24px -18px rgba(18, 32, 58, 0.18);
+  color: inherit;
+  text-align: left;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.25s ease;
+}
+
+.contact-channel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 18px 40px -26px rgba(18, 32, 58, 0.32);
+  text-decoration: none !important;
+}
+
+.contact-channel:focus-visible {
+  outline: 2px solid rgba(79, 124, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.contact-channel-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  transition: transform 0.3s ease;
+}
+
+.contact-channel:hover .contact-channel-icon {
+  transform: scale(1.06);
+}
+
+.contact-channel-icon .ui-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.contact-channel-icon-email {
+  background: rgba(102, 126, 234, 0.12);
+  border-color: rgba(102, 126, 234, 0.16);
+  color: #5b6ee1;
+}
+
+.contact-channel-icon-qq {
+  background: rgba(18, 183, 245, 0.12);
+  border-color: rgba(18, 183, 245, 0.16);
+  color: #0da3dc;
+}
+
+.contact-channel-icon-bili {
+  background: rgba(251, 114, 153, 0.12);
+  border-color: rgba(251, 114, 153, 0.16);
+  color: #f0608c;
+}
+
+.contact-channel-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.contact-channel-body h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+.contact-channel-value {
+  margin: 0;
+  font-size: 13px;
+  color: #424245;
+  word-break: break-all;
+}
+
+.contact-channel-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #86868b;
+}
+
+.contact-channel-action {
+  margin-top: auto;
+  padding-top: 12px;
+  width: 100%;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4f7cff;
+  white-space: nowrap;
+}
+
+.contact-channel-action svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.contact-channel:hover .contact-channel-action svg {
+  transform: translateX(3px);
+}
+
+/* 在线状态 + 合作邀约 */
+.contact-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.55fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.contact-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 10px 24px -18px rgba(18, 32, 58, 0.18);
+}
+
+.contact-status-card .availability-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 980px;
+  background: rgba(52, 199, 89, 0.12);
+}
+
+.contact-status-card .availability-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34c759;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.contact-status-card .availability-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #248a3d;
+}
+
+.contact-status-card h4 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.contact-status-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #86868b;
+}
+
+.contact-cta-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  border: 1px solid rgba(79, 124, 255, 0.14);
+  background: linear-gradient(155deg, #f1f6ff, #e4eeff);
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.04),
+    0 18px 44px -24px rgba(18, 32, 58, 0.18);
+}
+
+.contact-cta-card-body {
+  min-width: 0;
+}
+
+.contact-cta-card .contact-cta-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #6d8fff;
+  text-transform: uppercase;
+}
+
+.contact-cta-card h2 {
+  margin: 0 0 6px;
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: #1d1d1f;
+}
+
+.contact-cta-card .contact-cta-desc {
+  margin: 0;
+  max-width: 520px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #5f6b7c;
+}
+
+.contact-cta-card .contact-cta-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 980px;
+  background: #1d1d1f;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.contact-cta-card .contact-cta-button:hover {
+  background: #0071e3;
+  color: #ffffff;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.contact-cta-card .contact-cta-button svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.contact-cta-card .contact-cta-button:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---- 4. 暗色模式 ---- */
+[data-theme="dark"] .skill-group-grid > .skill-group-card {
+  background: rgba(30, 30, 35, 0.74) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 22px 48px -22px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .skill-group-head {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone, #3f6cac) 22%, #1e1e23) 0%,
+    rgba(30, 30, 35, 0) 82%
+  );
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .skill-group-icon {
+  background: color-mix(in srgb, var(--tone, #3f6cac) 26%, #1e1e23);
+  border-color: color-mix(in srgb, var(--tone, #3f6cac) 36%, transparent);
+  color: color-mix(in srgb, var(--tone, #3f6cac) 55%, #ffffff);
+}
+
+[data-theme="dark"] .skill-group-title,
+[data-theme="dark"] .skill-legend-title,
+[data-theme="dark"] .about-quote blockquote,
+[data-theme="dark"] .contact-channel-body h3,
+[data-theme="dark"] .contact-status-card h4,
+[data-theme="dark"] .contact-cta-card h2 {
+  color: #f5f5f7;
+}
+
+[data-theme="dark"] .skill-group-head .skill-group-desc,
+[data-theme="dark"] .skill-legend-sub,
+[data-theme="dark"] .about-quote figcaption,
+[data-theme="dark"] .contact-channel-desc,
+[data-theme="dark"] .contact-status-card p,
+[data-theme="dark"] .contact-cta-card .contact-cta-desc {
+  color: #a1a1a6 !important;
+}
+
+[data-theme="dark"] .skill-group-meta {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d2d2d7;
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-name {
+  color: #f5f5f7 !important;
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-head .skill-detail-note {
+  color: #a1a1a6 !important;
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-head .skill-detail-level {
+  color: color-mix(in srgb, var(--tone, #3f6cac) 55%, #ffffff) !important;
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .about-page .about-facts {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .about-page .about-facts span {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #d2d2d7 !important;
+}
+
+[data-theme="dark"] .about-page .about-facts .ui-icon {
+  color: #a1a1a6 !important;
+}
+
+[data-theme="dark"] .about-principles-grid > .principle-card,
+[data-theme="dark"] .page-shell > .function-card.about-milestones {
+  background: rgba(30, 30, 35, 0.74) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 22px 48px -22px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .about-principles-grid > .principle-card::after {
+  color: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="dark"] .contact-channel,
+[data-theme="dark"] .contact-status-card {
+  background: rgba(30, 30, 35, 0.74);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 22px 48px -22px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .contact-channel-value {
+  color: #d2d2d7;
+}
+
+[data-theme="dark"] .contact-channel-action {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  color: #6d8fff;
+}
+
+[data-theme="dark"] .contact-cta-card {
+  background: linear-gradient(
+    155deg,
+    rgba(42, 46, 58, 0.92),
+    rgba(28, 30, 38, 0.92)
+  );
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .contact-cta-card .contact-cta-button {
+  background: #f5f5f7;
+  color: #1d1d1f;
+}
+
+[data-theme="dark"] .contact-cta-card .contact-cta-button:hover {
+  background: #0071e3;
+  color: #ffffff;
+}
+
+/* ---- 5. 响应式 ---- */
+@media (max-width: 900px) {
+  .contact-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 840px) {
+  .skill-group-head {
+    padding: 18px 18px 14px;
+  }
+
+  .skill-group-grid .skill-detail-list {
+    padding: 16px 18px 18px;
+  }
+
+  .page-shell > .function-card.skill-legend-card {
+    padding: 18px !important;
+  }
+
+  .page-shell > .function-card.about-milestones {
+    padding: 22px 20px !important;
+  }
+
+  .contact-channel {
+    padding: 18px;
+  }
+
+  .contact-cta-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 20px;
+  }
+}
+
+/* ---- 6. 减少动效偏好 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .skill-group-grid > .skill-group-card,
+  .about-principles-grid > .principle-card,
+  .contact-channel,
+  .contact-channel-icon,
+  .contact-channel-action svg,
+  .contact-cta-card .contact-cta-button {
+    transition: none !important;
+  }
+
+  .skill-group-grid > .skill-group-card:hover,
+  .about-principles-grid > .principle-card:hover,
+  .contact-channel:hover,
+  .contact-channel:hover .contact-channel-icon {
+    transform: none !important;
+  }
+
+  .contact-status-card .availability-dot {
+    animation: none !important;
+  }
+}

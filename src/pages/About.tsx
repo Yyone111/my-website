@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
-import ScrollZoomText from "../components/ScrollZoomText";
 import { MILESTONES } from "../data";
 
 const PRINCIPLES = [
@@ -28,28 +27,23 @@ interface AboutProps {
 
 export default function About({ onNavigate }: AboutProps) {
   return (
-    <div className="page-shell">
+    <div className="page-shell about-page">
       <PageHeader
         kicker="03 — ABOUT"
         title="关于我"
         desc="一个喜欢把界面做得顺手的全栈开发者。技术是手段，让东西好用才是目的。"
       />
 
-      {/* Apple 风格：滚动缩放标题 */}
-      <ScrollZoomText
-        className="about-scroll-title"
-        fromScale={0.55}
-        toScale={1}
-      >
-        写给人看的代码，
-        <br />
-        做给人用的产品。
-      </ScrollZoomText>
+      {/* 一句话主张：紧凑的引文条，替代原来占满屏的滚动缩放大标题 */}
+      <figure className="about-quote reveal" style={{ "--i": 1 } as CSSProperties}>
+        <blockquote>写给人看的代码，做给人用的产品。</blockquote>
+        <figcaption>Code for humans · Products for people</figcaption>
+      </figure>
 
       <div className="about-layout">
         <section
           className="function-card about-intro reveal"
-          style={{ "--i": 1 } as CSSProperties}
+          style={{ "--i": 2 } as CSSProperties}
         >
           <header className="card-header">
             <span className="card-icon">
@@ -82,7 +76,7 @@ export default function About({ onNavigate }: AboutProps) {
 
         <section
           className="function-card about-cta reveal"
-          style={{ "--i": 2 } as CSSProperties}
+          style={{ "--i": 3 } as CSSProperties}
         >
           <p className="page-head-kicker">OPEN TO WORK</p>
           <h4 className="about-cta-title">有想法想聊聊？</h4>
@@ -100,12 +94,13 @@ export default function About({ onNavigate }: AboutProps) {
       </div>
 
       {/* 做事原则：三列卡片 */}
-      <section
-        className="about-principles-grid reveal"
-        style={{ "--i": 3 } as CSSProperties}
-      >
-        {PRINCIPLES.map((item) => (
-          <div className="function-card principle-card" key={item.title}>
+      <section className="about-principles-grid">
+        {PRINCIPLES.map((item, index) => (
+          <div
+            className="function-card principle-card reveal"
+            style={{ "--i": 4 + index } as CSSProperties}
+            key={item.title}
+          >
             <span className="principle-icon">
               <UiIcon name={item.icon} />
             </span>
@@ -118,8 +113,8 @@ export default function About({ onNavigate }: AboutProps) {
       </section>
 
       <section
-        className="function-card reveal"
-        style={{ "--i": 6 } as CSSProperties}
+        className="function-card about-milestones reveal"
+        style={{ "--i": 7 } as CSSProperties}
       >
         <header className="card-header">
           <span className="card-icon">

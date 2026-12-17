@@ -5,6 +5,9 @@ import PageHeader from "../components/PageHeader";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { SKILL_GROUPS, STACK_FOCUS } from "../data";
 
+// 与作品页封面同一组色调，保持页面间视觉语言一致
+const GROUP_TONES = ["#3f6cac", "#2f8f6b", "#9a6a2f"];
+
 function useCountUp(target: number, duration = 900): number {
   const [value, setValue] = useState(0);
   const reduced = usePrefersReducedMotion();
@@ -53,59 +56,75 @@ export default function Skills() {
       </PageHeader>
 
       <div className="skill-group-grid">
-        {SKILL_GROUPS.map((group, groupIndex) => (
-          <section
-            className="function-card skill-group-card reveal"
-            style={{ "--i": groupIndex + 1 } as CSSProperties}
-            key={group.title}
-          >
-            <header className="card-header">
-              <span className="card-icon">
-                <UiIcon name={group.icon} />
-              </span>
-              <h3 className="card-title">{group.title}</h3>
-            </header>
-            <p className="skill-group-desc">{group.desc}</p>
-            <ul className="skill-detail-list">
-              {group.items.map((item, index) => (
-                <li
-                  className="skill-detail-item"
-                  key={item.name}
-                  style={{ "--order": index } as CSSProperties}
-                >
-                  <div className="skill-detail-head">
-                    <span className="skill-detail-name">{item.name}</span>
-                    <span className="skill-detail-level">
-                      <CountUpLevel value={item.level} />
-                    </span>
-                  </div>
-                  <div className="skill-detail-bar">
-                    <span
-                      style={
-                        {
-                          width: `${item.level}%`,
-                          "--progress": `${item.level}%`,
-                        } as CSSProperties
-                      }
-                    />
-                  </div>
-                  <p className="skill-detail-note">{item.note}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {SKILL_GROUPS.map((group, groupIndex) => {
+          const average = Math.round(
+            group.items.reduce((sum, item) => sum + item.level, 0) /
+              group.items.length,
+          );
+          return (
+            <section
+              className="skill-group-card reveal"
+              style={
+                {
+                  "--i": groupIndex + 1,
+                  "--tone": GROUP_TONES[groupIndex % GROUP_TONES.length],
+                } as CSSProperties
+              }
+              key={group.title}
+            >
+              <header className="skill-group-head">
+                <span className="skill-group-icon">
+                  <UiIcon name={group.icon} />
+                </span>
+                <div className="skill-group-heading">
+                  <h3 className="skill-group-title">{group.title}</h3>
+                  <p className="skill-group-desc">{group.desc}</p>
+                </div>
+                <span className="skill-group-meta">
+                  {group.items.length} 项 · 均 {average}%
+                </span>
+              </header>
+              <ul className="skill-detail-list">
+                {group.items.map((item, index) => (
+                  <li
+                    className="skill-detail-item"
+                    key={item.name}
+                    style={{ "--order": index } as CSSProperties}
+                  >
+                    <div className="skill-detail-head">
+                      <span className="skill-detail-name">{item.name}</span>
+                      <span className="skill-detail-note">{item.note}</span>
+                      <span className="skill-detail-level">
+                        <CountUpLevel value={item.level} />
+                      </span>
+                    </div>
+                    <div className="skill-detail-bar">
+                      <span
+                        style={
+                          {
+                            width: `${item.level}%`,
+                            "--progress": `${item.level}%`,
+                          } as CSSProperties
+                        }
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
 
       <section
-        className="function-card reveal"
+        className="function-card skill-legend-card reveal"
         style={{ "--i": 4 } as CSSProperties}
       >
-        <header className="card-header">
-          <span className="card-icon">
-            <UiIcon name="chart" />
-          </span>
-          <h3 className="card-title">怎么理解这些数字</h3>
+        <header className="skill-legend-head">
+          <h3 className="skill-legend-title">怎么理解这些数字</h3>
+          <p className="skill-legend-sub">
+            百分比只代表熟悉程度，不代表能力边界。
+          </p>
         </header>
         <div className="skill-legend">
           <div className="skill-legend-item">

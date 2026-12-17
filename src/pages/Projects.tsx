@@ -39,6 +39,7 @@ export default function Projects() {
             key={category}
             type="button"
             className={`filter-chip ${active === category ? "is-active" : ""}`}
+            aria-pressed={active === category}
             onClick={() => setActive(category)}
           >
             {category}
