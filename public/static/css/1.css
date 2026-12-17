@@ -12528,3 +12528,384 @@ a:focus-visible,
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   子页面优化 v6：与主页统一的毛玻璃卡片语言 + 更克制的页头
+   —— 作品 / 技能 / 关于 / 联系 四页共用
+   ========================================================================== */
+
+/* ---- 1. 页头：缩小尺寸，kicker 改为玻璃胶囊 ---- */
+.page-head {
+  padding: 40px 20px 26px !important;
+}
+
+.page-head-kicker {
+  margin: 0 0 14px !important;
+  padding: 6px 14px;
+  border-radius: 980px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  font-size: 11px !important;
+  letter-spacing: 0.18em !important;
+  color: #6e6e73 !important;
+}
+
+.page-head-title {
+  margin: 0 0 12px !important;
+  font-size: clamp(32px, 4vw, 50px) !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.08 !important;
+}
+
+.page-head-desc {
+  max-width: 520px !important;
+  font-size: 15px !important;
+  line-height: 1.68 !important;
+  color: #6e6e73 !important;
+  text-wrap: balance;
+}
+
+.page-head-tags {
+  margin-top: 18px !important;
+}
+
+/* ---- 2. 四页统一：毛玻璃卡片表面 ---- */
+.projects-page-grid > .project-card,
+.skill-group-grid > .skill-group-card,
+.about-layout > .about-intro,
+.about-principles-grid > .principle-card,
+.page-shell > .function-card.skill-legend-card,
+.page-shell > .function-card.about-milestones,
+.contact-channel,
+.contact-status-card {
+  background: rgba(255, 255, 255, 0.62) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow:
+    0 1px 1px rgba(18, 32, 58, 0.04),
+    0 14px 36px -26px rgba(18, 32, 58, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+/* 联系页邮箱等卡片内的分隔线保持干净 */
+.contact-channel {
+  padding: 20px !important;
+  gap: 12px !important;
+}
+
+/* ---- 3. 技能页：卡片头部对齐与内容收紧 ---- */
+.skill-group-head {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone, #3f6cac) 10%, transparent) 0%,
+    transparent 72%
+  ) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
+}
+
+.skill-group-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.skill-group-meta {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.skill-group-title {
+  font-size: 15.5px;
+  margin: 0 0 3px;
+}
+
+.skill-group-head .skill-group-desc {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+.skill-group-grid .skill-detail-list {
+  padding: 16px 20px 20px;
+}
+
+.skill-group-grid .skill-detail-item {
+  padding: 10px 12px;
+  margin: 0 -12px;
+  border-radius: 12px;
+  transition: background-color 0.25s ease;
+}
+
+.skill-group-grid .skill-detail-item:hover {
+  background: rgba(15, 23, 42, 0.03);
+}
+
+.skill-group-grid .skill-detail-bar span {
+  box-shadow: none !important;
+}
+
+.skill-legend-card .skill-legend-item {
+  background: rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+}
+
+.skill-legend-card .skill-legend-item strong {
+  color: #3d63d8;
+}
+
+/* ---- 4. 关于页：引文条改无衬线 + 不占过多纵向空间 ---- */
+.about-quote {
+  margin: 0 auto 8px;
+  padding: 0 20px;
+}
+
+.about-quote::before {
+  width: 30px;
+  height: 2px;
+  margin: 0 auto 12px;
+  background: linear-gradient(90deg, #4f7cff, #8fb4ff);
+}
+
+.about-quote blockquote {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    sans-serif;
+  font-size: clamp(19px, 2.1vw, 25px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+
+.about-quote figcaption {
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+/* 关于页 CTA：浅蓝玻璃渐变 */
+.about-layout .about-cta {
+  background: linear-gradient(
+    150deg,
+    rgba(228, 240, 255, 0.88),
+    rgba(206, 226, 255, 0.66)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow:
+    0 1px 1px rgba(18, 32, 58, 0.04),
+    0 16px 38px -26px rgba(63, 108, 172, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+.about-layout .about-cta .page-head-kicker {
+  display: inline-block;
+  padding: 0;
+  margin: 0 0 10px !important;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 0.16em !important;
+  color: #4f7cff !important;
+}
+
+.about-layout .about-cta .hero-btn {
+  border-radius: 980px !important;
+}
+
+.about-principles-grid .principle-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.25s ease !important;
+}
+
+.about-principles-grid .principle-card::after {
+  top: 22px;
+  right: 22px;
+  font-size: 11px;
+  color: rgba(15, 23, 42, 0.14);
+}
+
+.about-milestones .milestone-item {
+  align-items: flex-start;
+}
+
+.about-milestones .milestone-dot {
+  margin-top: 7px;
+}
+
+.about-milestones .card-header {
+  margin-bottom: 18px;
+}
+
+/* ---- 5. 联系页：CTA 玻璃渐变 + 蓝色主按钮 ---- */
+.contact-cta-card {
+  background: linear-gradient(
+    150deg,
+    rgba(228, 240, 255, 0.88),
+    rgba(206, 226, 255, 0.66)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow:
+    0 1px 1px rgba(18, 32, 58, 0.04),
+    0 16px 38px -26px rgba(63, 108, 172, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+.contact-cta-card .contact-cta-button {
+  background: linear-gradient(135deg, #4f7cff, #3d63d8) !important;
+  box-shadow: 0 10px 24px -12px rgba(79, 124, 255, 0.7);
+}
+
+.contact-cta-card .contact-cta-button:hover {
+  background: linear-gradient(135deg, #3d63d8, #2f52bf) !important;
+}
+
+.contact-channel-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+.contact-channel-body h3 {
+  font-size: 15.5px;
+}
+
+.contact-status-card {
+  padding: 20px 22px;
+}
+
+/* ---- 6. 作品页：微调卡片封面与信息区 ---- */
+.projects-page-grid .project-info {
+  padding: 15px 17px 17px !important;
+}
+
+.projects-page-grid .project-image {
+  height: 126px !important;
+}
+
+/* ---- 7. 暗色模式 ---- */
+[data-theme="dark"] .skill-group-grid > .skill-group-card,
+[data-theme="dark"] .about-layout > .about-intro,
+[data-theme="dark"] .about-principles-grid > .principle-card,
+[data-theme="dark"] .page-shell > .function-card.skill-legend-card,
+[data-theme="dark"] .page-shell > .function-card.about-milestones,
+[data-theme="dark"] .contact-channel,
+[data-theme="dark"] .contact-status-card {
+  background: rgba(30, 32, 40, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 22px 48px -24px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+[data-theme="dark"] .projects-page-grid > .project-card {
+  background: rgba(30, 32, 40, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+[data-theme="dark"] .skill-group-head {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone, #3f6cac) 20%, transparent) 0%,
+    transparent 72%
+  ) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item strong {
+  color: #8fb4ff;
+}
+
+[data-theme="dark"] .about-layout .about-cta,
+[data-theme="dark"] .contact-cta-card {
+  background: linear-gradient(
+    150deg,
+    rgba(46, 54, 76, 0.8),
+    rgba(30, 36, 52, 0.72)
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 22px 48px -24px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-theme="dark"] .about-quote blockquote {
+  color: #f5f5f7;
+}
+
+[data-theme="dark"] .about-principles-grid .principle-card::after {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="dark"] .page-head-kicker {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #a1a1a6 !important;
+}
+
+/* ---- 8. 响应式 ---- */
+@media (max-width: 900px) {
+  .skill-group-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .skill-group-meta {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 840px) {
+  .page-head {
+    padding: 32px 16px 22px !important;
+  }
+
+  .skill-group-head {
+    padding: 16px 16px 12px;
+  }
+
+  .skill-group-grid .skill-detail-list {
+    padding: 14px 16px 16px;
+  }
+
+  .about-layout .about-cta {
+    padding: 24px 20px !important;
+  }
+
+  .contact-channel {
+    padding: 18px !important;
+  }
+}
+
+/* ---- 9. 减少动效偏好 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .skill-group-grid .skill-detail-item,
+  .about-principles-grid .principle-card {
+    transition: none !important;
+  }
+}
