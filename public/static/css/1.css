@@ -13357,3 +13357,483 @@ a:focus-visible,
     margin-top: 0 !important;
   }
 }
+
+/* ==========================================================================
+   子页面优化 v8：卡片接近实心、封面色彩可辨、技能页信息节奏
+   —— 背景是照片，卡片过透会被照片颜色污染，显得脏与糊
+   ========================================================================== */
+
+/* ---- 1. 卡片：不透明度再提一档，边界清晰 ---- */
+.projects-page-grid > .project-card,
+.skill-group-grid > .skill-group-card,
+.about-layout > .about-intro,
+.about-principles-grid > .principle-card,
+.page-shell > .function-card.skill-legend-card,
+.page-shell > .function-card.about-milestones,
+.contact-channel,
+.contact-status-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(15, 23, 42, 0.085) !important;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.06),
+    0 20px 44px -32px rgba(18, 32, 58, 0.45) !important;
+}
+
+/* ---- 2. 作品页：封面色彩拉开，图标水印更明确 ---- */
+.projects-page-grid .project-image {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 38%, #ffffff) 0%,
+    color-mix(in srgb, var(--tone) 12%, #ffffff) 100%
+  ) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.07);
+}
+
+.projects-page-grid .project-cover-icon {
+  opacity: 0.32;
+}
+
+.projects-page-grid > .project-card:hover .project-cover-icon {
+  opacity: 0.46;
+}
+
+.projects-page-grid .project-cover-meta {
+  color: #3c4250 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.projects-page-grid .project-cover-year {
+  color: rgba(15, 23, 42, 0.45) !important;
+  font-weight: 500;
+}
+
+/* 分类与标签：加描边，避免白底上「飘」着 */
+.projects-page-grid .project-category {
+  background: rgba(15, 23, 42, 0.045) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  color: #52525b !important;
+}
+
+.projects-page-grid .project-tags span {
+  background: rgba(15, 23, 42, 0.035) !important;
+  border: 1px solid rgba(15, 23, 42, 0.055);
+  color: #5b616e !important;
+}
+
+/* ---- 3. 技能页：图例头部改为上下两行 ---- */
+.skill-legend-head {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  margin-bottom: 14px !important;
+}
+
+.skill-legend-title {
+  font-size: 14.5px !important;
+}
+
+.skill-legend-sub {
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+}
+
+/* 进度条：轨道可见，填充为分组主色 */
+.skill-group-grid .skill-detail-bar {
+  height: 4px !important;
+  margin-top: 8px !important;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.09) !important;
+}
+
+.skill-group-grid .skill-detail-bar span {
+  border-radius: 999px;
+}
+
+.skill-group-grid .skill-detail-list {
+  gap: 6px !important;
+}
+
+.skill-group-grid .skill-detail-item {
+  padding: 9px 10px !important;
+}
+
+.skill-group-grid .skill-detail-name {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.skill-group-grid .skill-detail-head .skill-detail-note {
+  color: #9a9aa0 !important;
+}
+
+.skill-group-grid .skill-detail-head .skill-detail-level {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone, #3f6cac) !important;
+  opacity: 0.9;
+}
+
+/* 图例内的小卡：底色可见 */
+.skill-legend-card .skill-legend-item {
+  background: rgba(15, 23, 42, 0.03) !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+}
+
+/* ---- 4. 页头技术栈胶囊：白底上补描边 ---- */
+.stack-focus-tag {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  color: #4a4f5a !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ---- 5. 关于页 / 联系页：白底卡片上的分隔线与描边统一 ---- */
+.about-intro .about-facts-standalone span {
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.055);
+}
+
+.about-milestones .milestone-list::before {
+  opacity: 0.55;
+}
+
+.contact-channel-action {
+  color: #52525b !important;
+}
+
+/* ---- 6. 暗色模式 ---- */
+[data-theme="dark"] .projects-page-grid > .project-card,
+[data-theme="dark"] .skill-group-grid > .skill-group-card,
+[data-theme="dark"] .about-layout > .about-intro,
+[data-theme="dark"] .about-principles-grid > .principle-card,
+[data-theme="dark"] .page-shell > .function-card.skill-legend-card,
+[data-theme="dark"] .page-shell > .function-card.about-milestones,
+[data-theme="dark"] .contact-channel,
+[data-theme="dark"] .contact-status-card {
+  background: rgba(30, 32, 39, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 22px 48px -28px rgba(0, 0, 0, 0.65) !important;
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-bar {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+[data-theme="dark"] .stack-focus-tag {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #d2d2d7 !important;
+}
+
+[data-theme="dark"] .projects-page-grid .project-category,
+[data-theme="dark"] .projects-page-grid .project-tags span {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #c7c7cc !important;
+}
+
+[data-theme="dark"] .projects-page-grid .project-cover-meta {
+  color: rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-theme="dark"] .projects-page-grid .project-cover-year {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+[data-theme="dark"] .about-intro .about-facts-standalone span {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] .contact-channel-action {
+  color: #a1a1a6 !important;
+}
+
+/* ---- 7. 响应式 ---- */
+@media (max-width: 760px) {
+  .projects-page-grid .project-tags span,
+  .projects-page-grid .project-category {
+    border: 0;
+  }
+}
+
+/* ==========================================================================
+   交互增强 v9：3D 倾斜追光 / 点击涟漪 / 标题波浪 / 进度条生长 / 里程碑入场
+   —— 全部基于 transform 与 opacity，不触发布局；统一在末尾收口旧规则
+   ========================================================================== */
+
+/* ---- 1. 作品卡：3D 倾斜 + 跟随光斑 ---- */
+.projects-page-grid > .project-card.tilt-card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)) !important;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.projects-page-grid > .project-card.tilt-card:hover {
+  --lift: -5px;
+  transform: perspective(900px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)) !important;
+  will-change: transform;
+}
+
+/* 封面跟随鼠标的高光，soft-light 混合不压暗文字 */
+.projects-page-grid .project-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.35) 34%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.projects-page-grid > .project-card:hover .project-glare {
+  opacity: 1;
+}
+
+/* 旧版封面暗角层换成顶部柔光，避免浅色封面被压脏 */
+.projects-page-grid > .project-card.tilt-card .project-image::before {
+  background: radial-gradient(
+    circle at 26% 10%,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0) 62%
+  );
+}
+
+/* 流光由常驻改为悬停扫一次 */
+.projects-page-grid > .project-card.tilt-card .project-image::after {
+  animation: none;
+  opacity: 0;
+  transform: translateX(-140%) skewX(-8deg);
+  transition: opacity 0.25s ease;
+}
+
+.projects-page-grid > .project-card.tilt-card:hover .project-image::after {
+  opacity: 1;
+  animation: coverShine 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* ---- 2. 全局点击涟漪 ---- */
+.click-ripple-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.click-ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(79, 124, 255, 0.55);
+  background: radial-gradient(
+    circle,
+    rgba(79, 124, 255, 0.28) 0%,
+    rgba(79, 124, 255, 0) 70%
+  );
+  animation: clickRipple 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes clickRipple {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(6.5);
+    opacity: 0;
+  }
+}
+
+/* ---- 3. 页头标题：逐字错峰浮动 ---- */
+.page-head-title-char {
+  display: inline-block;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--ci, 0) * 30ms);
+}
+
+.page-head-title:hover .page-head-title-char {
+  transform: translateY(-8px) rotate(-4deg);
+}
+
+.page-head-title:hover .page-head-title-char:nth-child(2n) {
+  transform: translateY(-8px) rotate(4deg);
+}
+
+/* ---- 4. 技能页：进度条入场生长 + 条目悬停 ---- */
+.skill-group-grid .skill-detail-bar span {
+  transform-origin: left center;
+  animation: skillBarGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--order, 0) * 80ms + 0.3s);
+  transition: box-shadow 0.3s ease;
+}
+
+@keyframes skillBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.skill-group-grid .skill-detail-item {
+  border-radius: 10px;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.skill-group-grid .skill-detail-item:hover {
+  background: rgba(15, 23, 42, 0.035);
+  transform: translateX(3px);
+}
+
+.skill-group-grid .skill-detail-item:hover .skill-detail-bar span {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+/* ---- 5. 关于页：里程碑逐条入场 + 节点脉冲 ---- */
+.about-milestones .milestone-item {
+  opacity: 0;
+  animation: milestoneIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--mi, 0) * 90ms + 0.3s);
+}
+
+@keyframes milestoneIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.about-milestones .milestone-dot {
+  animation: milestonePulse 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--mi, 0) * 90ms + 0.9s);
+}
+
+@keyframes milestonePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(95, 158, 58, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(95, 158, 58, 0.05);
+  }
+}
+
+/* ---- 6. 作品页筛选胶囊：切换时数字弹一下 ---- */
+.filter-chip-count {
+  display: inline-block;
+}
+
+.filter-chip.is-active .filter-chip-count {
+  animation: chipPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes chipPop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---- 7. 暗色模式 ---- */
+[data-theme="dark"] .projects-page-grid .project-glare {
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0) 55%
+  );
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .click-ripple {
+  border-color: rgba(138, 175, 255, 0.55);
+  background: radial-gradient(
+    circle,
+    rgba(138, 175, 255, 0.26) 0%,
+    rgba(138, 175, 255, 0) 70%
+  );
+}
+
+/* ---- 8. 触摸设备 / 窄屏：关闭倾斜与光斑 ---- */
+@media (hover: none), (max-width: 840px) {
+  .projects-page-grid > .project-card.tilt-card,
+  .projects-page-grid > .project-card.tilt-card:hover {
+    transform: none !important;
+  }
+
+  .projects-page-grid .project-glare {
+    display: none;
+  }
+}
+
+/* ---- 9. 减少动效 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .projects-page-grid > .project-card.tilt-card,
+  .projects-page-grid > .project-card.tilt-card:hover {
+    transform: none !important;
+  }
+
+  .projects-page-grid > .project-card.tilt-card .project-image::after,
+  .skill-group-grid .skill-detail-bar span,
+  .about-milestones .milestone-item,
+  .about-milestones .milestone-dot,
+  .filter-chip.is-active .filter-chip-count {
+    animation: none !important;
+  }
+
+  .about-milestones .milestone-item {
+    opacity: 1;
+  }
+
+  .page-head-title-char {
+    transition: none;
+  }
+
+  .page-head-title:hover .page-head-title-char,
+  .page-head-title:hover .page-head-title-char:nth-child(2n) {
+    transform: none;
+  }
+}

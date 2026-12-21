@@ -8,6 +8,7 @@ import {
 } from "react";
 import Skeleton from "./components/Skeleton";
 import ChatWidget from "./components/ChatWidget";
+import ClickRipple from "./components/ClickRipple";
 import Sidebar from "./components/Sidebar";
 import ScrollProgress from "./components/ScrollProgress";
 import useDevicePerformance from "./hooks/useDevicePerformance";
@@ -325,6 +326,7 @@ function App() {
         </Suspense>
       )}
       <ScrollProgress />
+      <ClickRipple />
       {perfTier !== "low" && (
         <Suspense fallback={null}>
           <ParticleField tier={perfTier} />

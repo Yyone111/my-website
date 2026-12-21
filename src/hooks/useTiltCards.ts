@@ -2,10 +2,11 @@ import { useEffect, useRef } from "react";
 import usePrefersReducedMotion from "./usePrefersReducedMotion";
 
 /**
- * 项目卡片 3D 视差 hook（类 Holo Card 效果）
- * - 通过事件委托监听卡片容器的 pointermove，为子卡片写入 --rx/--ry 位移
- * - 尊重 prefers-reduced-motion：命中后直接 return，不监听任何事件
- * - 返回 ref 应挂在卡片容器（projects-grid）上
+ * 卡片 3D 视差 hook（Holo Card 风格）
+ * - 事件委托监听容器内的 .tilt-card，写入 --rx / --ry 倾角与 --gx / --gy 光斑坐标
+ * - 卡片会在筛选/路由切换后重建，所以每帧实时取 rect，不做缓存
+ * - 尊重 prefers-reduced-motion：命中后不监听任何事件
+ * - 返回 ref 应挂在稳定的容器上（例如 page-shell）
  */
 export default function useTiltCards(active = true) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -15,72 +16,76 @@ export default function useTiltCards(active = true) {
     const container = containerRef.current;
     if (!container || !active || reduced) return undefined;
 
+    const MAX_TILT = 7; // 边缘处最大倾角（度）
+    const EDGE = 28; // 鼠标离开卡片多远后回正
     let rafId = 0;
-    const MAX_TILT = 7; // 最大倾角（度）
-    const cards: { el: HTMLElement; rect: DOMRect }[] = [];
+    let pointerX = 0;
+    let pointerY = 0;
+    let pending = false;
 
-    const collect = () => {
-      cards.length = 0;
-      container
-        .querySelectorAll<HTMLElement>(".project-card")
-        .forEach((card) => {
-          cards.push({ el: card, rect: card.getBoundingClientRect() });
-        });
+    const reset = (el: HTMLElement) => {
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--gx", "50%");
+      el.style.setProperty("--gy", "50%");
+    };
+
+    const apply = () => {
+      const cards = container.querySelectorAll<HTMLElement>(".tilt-card");
+      // 先统一读，再统一写，避免样式写入触发重排后反复读取
+      const rects = Array.from(cards, (el) => el.getBoundingClientRect());
+
+      cards.forEach((el, index) => {
+        const rect = rects[index];
+        if (
+          pointerX < rect.left - EDGE ||
+          pointerX > rect.right + EDGE ||
+          pointerY < rect.top - EDGE ||
+          pointerY > rect.bottom + EDGE
+        ) {
+          reset(el);
+          return;
+        }
+        const dx = (pointerX - rect.left) / rect.width - 0.5;
+        const dy = (pointerY - rect.top) / rect.height - 0.5;
+        // dx / dy 取值 [-0.5, 0.5]，×2 归一化到 [-1, 1] 后再乘最大倾角
+        el.style.setProperty("--rx", `${(-dy * 2 * MAX_TILT).toFixed(2)}deg`);
+        el.style.setProperty("--ry", `${(dx * 2 * MAX_TILT).toFixed(2)}deg`);
+        el.style.setProperty(
+          "--gx",
+          `${(((pointerX - rect.left) / rect.width) * 100).toFixed(1)}%`,
+        );
+        el.style.setProperty(
+          "--gy",
+          `${(((pointerY - rect.top) / rect.height) * 100).toFixed(1)}%`,
+        );
+      });
     };
 
     const handleMove = (event: PointerEvent) => {
-      cancelAnimationFrame(rafId);
-      const x = event.clientX;
-      const y = event.clientY;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (pending) return;
+      pending = true;
       rafId = requestAnimationFrame(() => {
-        cards.forEach((entry) => {
-          const rect = entry.rect;
-          if (
-            x < rect.left - 40 ||
-            x > rect.right + 40 ||
-            y < rect.top - 40 ||
-            y > rect.bottom + 40
-          ) {
-            entry.el.style.setProperty("--rx", "0deg");
-            entry.el.style.setProperty("--ry", "0deg");
-            return;
-          }
-          const dx = (x - rect.left) / rect.width - 0.5;
-          const dy = (y - rect.top) / rect.height - 0.5;
-          entry.el.style.setProperty(
-            "--rx",
-            `${(-dy * MAX_TILT).toFixed(2)}deg`,
-          );
-          entry.el.style.setProperty(
-            "--ry",
-            `${(dx * MAX_TILT).toFixed(2)}deg`,
-          );
-        });
+        pending = false;
+        apply();
       });
     };
 
     const handleLeave = () => {
       cancelAnimationFrame(rafId);
-      cards.forEach((entry) => {
-        entry.el.style.setProperty("--rx", "0deg");
-        entry.el.style.setProperty("--ry", "0deg");
-      });
+      pending = false;
+      container.querySelectorAll<HTMLElement>(".tilt-card").forEach(reset);
     };
 
-    const handleResize = () => collect();
-
-    // 卡片是路由切换后渲染的，稍等一帧保证 rect 可用
-    const initTimer = window.setTimeout(collect, 60);
-    container.addEventListener("pointermove", handleMove);
+    container.addEventListener("pointermove", handleMove, { passive: true });
     container.addEventListener("pointerleave", handleLeave);
-    window.addEventListener("resize", handleResize);
 
     return () => {
-      window.clearTimeout(initTimer);
       cancelAnimationFrame(rafId);
       container.removeEventListener("pointermove", handleMove);
       container.removeEventListener("pointerleave", handleLeave);
-      window.removeEventListener("resize", handleResize);
     };
   }, [active, reduced]);
 

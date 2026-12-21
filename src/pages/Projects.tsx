@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import useTiltCards from "../hooks/useTiltCards";
 import { PROJECTS } from "../data";
 
 const ALL = "全部";
 
 export default function Projects() {
   const [active, setActive] = useState<string>(ALL);
+  const tiltRef = useTiltCards();
 
   const categories = useMemo(
     () => [ALL, ...Array.from(new Set(PROJECTS.map((p) => p.category)))],
@@ -23,7 +25,7 @@ export default function Projects() {
   );
 
   return (
-    <div className="page-shell">
+    <div className="page-shell" ref={tiltRef}>
       <PageHeader
         kicker="01 — PROJECTS"
         title="精选作品"
@@ -57,7 +59,7 @@ export default function Projects() {
         {list.map((project, index) => (
           <article
             key={project.key}
-            className="project-card"
+            className="project-card tilt-card"
             style={{ "--i": index } as CSSProperties}
           >
             <div className="project-card-body">
@@ -71,6 +73,7 @@ export default function Projects() {
                 </span>
                 <span className="project-cover-meta">{project.meta}</span>
                 <span className="project-cover-year">{project.year}</span>
+                <span className="project-glare" aria-hidden="true" />
               </div>
               <div className="project-info">
                 <div className="project-title-row">

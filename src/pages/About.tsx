@@ -123,8 +123,12 @@ export default function About({ onNavigate }: AboutProps) {
           <h3 className="card-title">成长里程碑</h3>
         </header>
         <ol className="milestone-list">
-          {MILESTONES.map((item) => (
-            <li className="milestone-item" key={item.period}>
+          {MILESTONES.map((item, index) => (
+            <li
+              className="milestone-item"
+              key={item.period}
+              style={{ "--mi": index } as CSSProperties}
+            >
               <span className="milestone-dot" aria-hidden="true" />
               <div className="milestone-body">
                 <div className="milestone-head">
