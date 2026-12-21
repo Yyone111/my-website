@@ -12909,3 +12909,451 @@ a:focus-visible,
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   子页面优化 v7：卡片实体化 + 各页版式修正
+   —— 解决 v6 玻璃卡片在浅色背景上发灰、卡片高度不齐、图标与文字脱节
+   ========================================================================== */
+
+/* ---- 1. 卡片表面：提高不透明度，边界清晰但不生硬 ---- */
+.projects-page-grid > .project-card,
+.skill-group-grid > .skill-group-card,
+.about-layout > .about-intro,
+.about-principles-grid > .principle-card,
+.page-shell > .function-card.skill-legend-card,
+.page-shell > .function-card.about-milestones,
+.contact-channel,
+.contact-status-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid rgba(15, 23, 42, 0.075) !important;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 18px 40px -30px rgba(18, 32, 58, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ---- 2. 技能页：头部对齐、进度条随分组配色、行距收紧 ---- */
+.skill-group-grid {
+  align-items: stretch !important;
+}
+
+.skill-group-grid > .skill-group-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 固定头部高度，三张卡的标题行落在同一水平线上 */
+.skill-group-head {
+  min-height: 86px;
+  padding: 18px 20px 14px !important;
+  align-items: flex-start !important;
+  flex-wrap: nowrap !important;
+}
+
+.skill-group-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 12px !important;
+}
+
+.skill-group-icon .ui-icon {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.skill-group-title {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+
+/* 描述统一占两行高度，避免头部高度参差 */
+.skill-group-head .skill-group-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.9em;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  color: #86868b !important;
+}
+
+.skill-group-meta {
+  margin-top: 0 !important;
+  align-self: flex-start !important;
+  font-size: 10px !important;
+  padding: 3px 8px !important;
+}
+
+.skill-group-grid .skill-detail-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px !important;
+  padding: 16px 20px 20px !important;
+}
+
+.skill-group-grid .skill-detail-item {
+  padding: 8px 10px !important;
+  margin: 0 -10px !important;
+  border-radius: 10px !important;
+}
+
+.skill-group-grid .skill-detail-name {
+  font-size: 13px !important;
+}
+
+.skill-group-grid .skill-detail-head .skill-detail-note {
+  font-size: 11px !important;
+}
+
+.skill-group-grid .skill-detail-head .skill-detail-level {
+  font-size: 12px !important;
+}
+
+/* 进度条改用分组主色，与作品页封面同色系 */
+.skill-group-grid .skill-detail-bar {
+  height: 5px !important;
+  margin-top: 6px;
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+
+.skill-group-grid .skill-detail-bar span {
+  background: var(--tone, #3f6cac) !important;
+  opacity: 0.85;
+}
+
+.skill-group-grid .skill-detail-item:hover .skill-detail-bar span {
+  opacity: 1;
+  box-shadow: none !important;
+}
+
+/* 图例：三段并排，数字用主色 */
+.skill-legend-card {
+  padding: 22px 24px !important;
+}
+
+.skill-legend-head {
+  margin-bottom: 14px !important;
+}
+
+.skill-legend-card .skill-legend {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px !important;
+}
+
+.skill-legend-card .skill-legend-item {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+  padding: 12px 14px !important;
+  background: rgba(15, 23, 42, 0.022) !important;
+}
+
+.skill-legend-card .skill-legend-item strong {
+  font-size: 12.5px !important;
+  letter-spacing: 0.02em;
+  color: #3d63d8 !important;
+}
+
+.skill-legend-card .skill-legend-item span {
+  flex: 0 0 auto !important;
+  width: 100%;
+  font-size: 11.5px !important;
+  line-height: 1.55 !important;
+  color: #6e6e73 !important;
+}
+
+/* ---- 3. 关于页：两栏等高、原则卡改横向 ---- */
+.about-layout {
+  align-items: stretch !important;
+}
+
+.about-layout > .about-intro {
+  padding: 30px 32px !important;
+}
+
+.about-layout .about-cta {
+  justify-content: center !important;
+  padding: 30px 28px !important;
+}
+
+/* 原则卡：图标在左、文字在右，消除图标与标题之间的空白 */
+.about-principles-grid {
+  align-items: stretch;
+}
+
+.about-principles-grid > .principle-card {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px !important;
+  padding: 22px !important;
+}
+
+.about-principles-grid .principle-icon {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 13px !important;
+}
+
+.about-principles-grid .principle-icon .ui-icon {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+.about-principles-grid .principle-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.about-principles-grid .principle-title {
+  font-size: 15px !important;
+  margin: 0 !important;
+  padding-right: 28px;
+}
+
+.about-principles-grid .principle-text {
+  font-size: 12.5px !important;
+  line-height: 1.65 !important;
+}
+
+.about-principles-grid > .principle-card::after {
+  top: 24px !important;
+  right: 20px !important;
+  font-size: 10.5px !important;
+}
+
+/* 里程碑：两列间距收紧 */
+.about-milestones .milestone-list {
+  gap: 18px 36px !important;
+}
+
+.about-milestones .milestone-title {
+  font-size: 14.5px !important;
+}
+
+.about-milestones .milestone-text {
+  font-size: 12.5px !important;
+  line-height: 1.65 !important;
+}
+
+/* ---- 4. 联系页：渠道卡横向紧凑 ---- */
+.contact-channels {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.contact-channel {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 13px !important;
+  padding: 20px !important;
+}
+
+.contact-channel-icon {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 13px !important;
+}
+
+.contact-channel-icon .ui-icon {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+.contact-channel-body {
+  gap: 2px !important;
+}
+
+.contact-channel-body h3 {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+
+.contact-channel-value {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+.contact-channel-desc {
+  margin-top: 2px !important;
+  font-size: 11.5px !important;
+  line-height: 1.55 !important;
+}
+
+.contact-channel-action {
+  grid-column: 1 / -1;
+  margin-top: 2px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.055) !important;
+  font-size: 12px !important;
+}
+
+/* 在线状态卡：内容垂直居中，与右侧 CTA 等高时不空底 */
+.contact-status-card {
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 24px !important;
+}
+
+.contact-status-card h4 {
+  font-size: 14.5px !important;
+}
+
+.contact-status-card p {
+  font-size: 12px !important;
+}
+
+.contact-cta-card {
+  padding: 26px 28px !important;
+}
+
+/* ---- 5. 作品页：卡片封面与文字再收紧一档 ---- */
+.projects-page-grid {
+  gap: 18px !important;
+}
+
+/* 错落收敛为「中间列微降」，形成轻微弧线而不是随机参差 */
+.projects-page-grid > .project-card:nth-child(3n + 2) {
+  margin-top: 26px !important;
+}
+
+.projects-page-grid > .project-card:nth-child(3n + 3) {
+  margin-top: 0 !important;
+}
+
+.projects-page-grid .project-image {
+  height: 118px !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 30%, #ffffff) 0%,
+    color-mix(in srgb, var(--tone) 9%, #ffffff) 100%
+  ) !important;
+}
+
+.projects-page-grid .project-cover-icon {
+  width: 76px !important;
+  height: 76px !important;
+  bottom: -10px !important;
+  right: 6px !important;
+  opacity: 0.26;
+}
+
+.projects-page-grid .project-info {
+  padding: 14px 16px 16px !important;
+}
+
+.projects-page-grid .project-info h4 {
+  font-size: 15px !important;
+}
+
+.projects-page-grid .project-desc {
+  font-size: 12px !important;
+  -webkit-line-clamp: 2;
+  margin-bottom: 10px !important;
+}
+
+.projects-page-grid .project-tags span {
+  padding: 2px 8px !important;
+  font-size: 10.5px !important;
+}
+
+/* ---- 6. 暗色模式 ---- */
+[data-theme="dark"] .skill-group-grid > .skill-group-card,
+[data-theme="dark"] .about-layout > .about-intro,
+[data-theme="dark"] .about-principles-grid > .principle-card,
+[data-theme="dark"] .page-shell > .function-card.skill-legend-card,
+[data-theme="dark"] .page-shell > .function-card.about-milestones,
+[data-theme="dark"] .contact-channel,
+[data-theme="dark"] .contact-status-card,
+[data-theme="dark"] .projects-page-grid > .project-card {
+  background: rgba(32, 34, 42, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.085) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.34),
+    0 22px 48px -26px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .skill-group-grid .skill-detail-bar {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item strong {
+  color: #8fb4ff !important;
+}
+
+[data-theme="dark"] .skill-legend-card .skill-legend-item span {
+  color: #a1a1a6 !important;
+}
+
+[data-theme="dark"] .contact-channel-action {
+  border-top-color: rgba(255, 255, 255, 0.075) !important;
+}
+
+/* ---- 7. 响应式 ---- */
+@media (max-width: 1200px) {
+  .projects-page-grid > .project-card:nth-child(3n + 2) {
+    margin-top: 0 !important;
+  }
+
+  .projects-page-grid > .project-card:nth-child(2n) {
+    margin-top: 24px !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .contact-channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .skill-legend-card .skill-legend {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .contact-channels {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 840px) {
+  .skill-group-head {
+    min-height: 0;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+  }
+
+  .about-principles-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .contact-channel {
+    padding: 18px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .projects-page-grid > .project-card:nth-child(2n),
+  .projects-page-grid > .project-card:nth-child(3n + 2),
+  .projects-page-grid > .project-card:nth-child(3n + 3) {
+    margin-top: 0 !important;
+  }
+}
