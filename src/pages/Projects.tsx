@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import TextScramble from "../components/TextScramble";
 import useTiltCards from "../hooks/useTiltCards";
 import { PROJECTS } from "../data";
 
@@ -77,7 +78,9 @@ export default function Projects() {
               </div>
               <div className="project-info">
                 <div className="project-title-row">
-                  <h4>{project.title}</h4>
+                  <h4>
+                    <TextScramble text={project.title} speed={26} />
+                  </h4>
                   <span className="project-category">{project.category}</span>
                 </div>
                 <p className="project-desc">{project.detail}</p>

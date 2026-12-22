@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import TextScramble from "../components/TextScramble";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { SKILL_GROUPS, STACK_FOCUS } from "../data";
 
@@ -77,7 +78,9 @@ export default function Skills() {
                   <UiIcon name={group.icon} />
                 </span>
                 <div className="skill-group-heading">
-                  <h3 className="skill-group-title">{group.title}</h3>
+                  <h3 className="skill-group-title">
+                    <TextScramble text={group.title} />
+                  </h3>
                   <p className="skill-group-desc">{group.desc}</p>
                 </div>
                 <span className="skill-group-meta">

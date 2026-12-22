@@ -14418,3 +14418,325 @@ a:focus-visible,
     transform: none;
   }
 }
+
+/* ==========================================================================
+   2026-12 交互增强
+   1. 首页滚动跑马灯（随滚动速度倾斜，悬停暂停）
+   2. 首页格言卡流光渐变边框
+   3. Hero 标题悬停波浪
+   4. 技能卡图标弹性 + 扫光
+   5. 里程碑节点放大
+   6. 联系页追光卡 / 3D 倾斜适配
+   ========================================================================== */
+
+/* ---- 1. 滚动跑马灯 ---- */
+.scroll-marquee {
+  position: relative;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto 48px;
+  padding: 13px 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+
+/* 倾斜层单独承载滚动反馈，避免和横向位移动画抢 transform */
+.scroll-marquee-skew {
+  transform: skewX(var(--marquee-skew, 0deg));
+  will-change: transform;
+}
+
+.scroll-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: scrollMarqueeRun 34s linear infinite;
+  will-change: transform;
+}
+
+.scroll-marquee:hover .scroll-marquee-track {
+  animation-play-state: paused;
+}
+
+.scroll-marquee-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.scroll-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 44px;
+  padding-right: 44px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 21px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: #9fadbd;
+}
+
+.scroll-marquee-item::before {
+  content: "✦";
+  font-size: 11px;
+  letter-spacing: 0;
+  color: #c3cedb;
+  -webkit-text-stroke: 0 transparent;
+}
+
+/* 交替实心 / 描边，节奏更轻快 */
+.scroll-marquee-item:nth-child(2n) {
+  color: transparent;
+  -webkit-text-stroke: 1px #b8c5d4;
+}
+
+@keyframes scrollMarqueeRun {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.scroll-marquee.is-reduced .scroll-marquee-track {
+  animation: none;
+}
+
+.scroll-marquee.is-reduced .scroll-marquee-skew {
+  transform: none;
+}
+
+[data-theme="dark"] .scroll-marquee {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .scroll-marquee-item {
+  color: #5c6675;
+}
+
+[data-theme="dark"] .scroll-marquee-item::before {
+  color: #4b5563;
+}
+
+[data-theme="dark"] .scroll-marquee-item:nth-child(2n) {
+  -webkit-text-stroke-color: #3f4a5a;
+}
+
+@media (max-width: 640px) {
+  .scroll-marquee {
+    margin-bottom: 36px;
+  }
+
+  .scroll-marquee-item {
+    gap: 26px;
+    padding-right: 26px;
+    font-size: 16px;
+  }
+}
+
+/* ---- 2. 首页格言卡流光边框 ---- */
+.motto-glow-border {
+  --gradient-start: #7bbf52;
+  --gradient-end: #4f7cff;
+  --accent-color: #b7e39a;
+  max-width: 900px;
+  margin: 0 auto 60px;
+  border-radius: 26px;
+}
+
+.motto-glow-border .motto-anchor {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+}
+
+/* 流光只保留最外圈：避免半透明卡片透出底色导致整块染色 */
+.motto-glow-border .gradient-border-bg {
+  padding: var(--gb-width, 2px);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* 桌面双列：去掉中间缝隙，让两块卡拼成一整块，只在最外圈露出流光 */
+@media (min-width: 769px) {
+  .motto-glow-border .motto-anchor {
+    gap: 0 !important;
+  }
+
+  .motto-glow-border .motto-card {
+    border-radius: 24px 0 0 24px !important;
+  }
+
+  .motto-glow-border .now-card {
+    border-radius: 0 24px 24px 0 !important;
+  }
+}
+
+/* 窄屏单列：上下拼接 */
+@media (max-width: 768px) {
+  .motto-glow-border .motto-anchor {
+    gap: 0 !important;
+  }
+
+  .motto-glow-border .motto-card {
+    border-radius: 24px 24px 0 0 !important;
+  }
+
+  .motto-glow-border .now-card {
+    border-radius: 0 0 24px 24px !important;
+  }
+}
+
+/* ---- 3. Hero 标题悬停波浪 ---- */
+.hero-landing-title .title-char {
+  transition:
+    translate 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--char-i, 0) * 24ms);
+}
+
+.hero-landing-title:hover .title-char {
+  translate: 0 -0.16em;
+}
+
+.hero-landing-title:hover .title-char:nth-child(2n) {
+  rotate: 4deg;
+}
+
+.hero-landing-title:hover .title-char:nth-child(2n + 1) {
+  rotate: -4deg;
+}
+
+/* ---- 4. 技能卡：图标弹性 + 扫光 ---- */
+.skill-group-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-group-card::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgba(255, 255, 255, 0.6),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-14deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skill-group-card:hover::after {
+  animation: skillCardSweep 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes skillCardSweep {
+  0% {
+    opacity: 0.9;
+    transform: translateX(-160%) skewX(-14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(260%) skewX(-14deg);
+  }
+}
+
+.skill-group-icon {
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.skill-group-card:hover .skill-group-icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+[data-theme="dark"] .skill-group-card::after {
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+}
+
+/* ---- 5. 里程碑节点放大 ---- */
+.about-milestones .milestone-dot {
+  transition: scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.about-milestones .milestone-item:hover .milestone-dot {
+  scale: 1.4;
+}
+
+/* ---- 6. 联系页：3D 倾斜适配 ---- */
+.contact-page .contact-side-card.tilt-card {
+  transform-style: preserve-3d;
+}
+
+@media (hover: none), (max-width: 840px) {
+  .contact-page .contact-side-card.tilt-card,
+  .contact-page .contact-side-card.tilt-card:hover {
+    transform: none !important;
+  }
+}
+
+/* ---- 7. 减少动效 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-marquee-track {
+    animation: none;
+  }
+
+  .scroll-marquee-skew {
+    transform: none;
+  }
+
+  .hero-landing-title .title-char {
+    transition: none;
+  }
+
+  .hero-landing-title:hover .title-char,
+  .hero-landing-title:hover .title-char:nth-child(2n),
+  .hero-landing-title:hover .title-char:nth-child(2n + 1) {
+    translate: none;
+    rotate: none;
+  }
+
+  .skill-group-card::after,
+  .skill-group-card:hover::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .skill-group-card:hover .skill-group-icon {
+    transform: none;
+  }
+
+  .about-milestones .milestone-item:hover .milestone-dot {
+    scale: none;
+  }
+}

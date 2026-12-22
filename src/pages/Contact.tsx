@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import SpotlightCard from "../components/SpotlightCard";
+import useTiltCards from "../hooks/useTiltCards";
 
 interface ContactProps {
   onOpenQQ: () => void;
@@ -20,6 +22,7 @@ const COPY_LABEL: Record<CopyState, string> = {
 export default function Contact({ onOpenQQ }: ContactProps) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const timerRef = useRef<number | null>(null);
+  const tiltRef = useTiltCards();
 
   useEffect(
     () => () => {
@@ -41,7 +44,7 @@ export default function Contact({ onOpenQQ }: ContactProps) {
   };
 
   return (
-    <div className="page-shell contact-page">
+    <div className="page-shell contact-page" ref={tiltRef}>
       <PageHeader
         kicker="05 — CONTACT"
         title="保持联系"
@@ -49,10 +52,13 @@ export default function Contact({ onOpenQQ }: ContactProps) {
       />
 
       <div className="contact-bento">
-        {/* 主卡：把邮箱做成一块可复制的“名片” */}
-        <section
+        {/* 主卡：鼠标追光 + 复制名片 */}
+        <SpotlightCard
+          as="section"
           className="contact-mail-card reveal"
           style={{ "--i": 1 } as CSSProperties}
+          lightColor="rgba(79, 124, 255, 0.16)"
+          lightSize={460}
         >
           <div className="contact-mail-top">
             <span className="contact-mail-icon">
@@ -91,13 +97,13 @@ export default function Contact({ onOpenQQ }: ContactProps) {
             打开邮件应用
             <UiIcon name="arrow" />
           </a>
-        </section>
+        </SpotlightCard>
 
         {/* 侧栏：两个社交入口，竖版小卡填满高度 */}
         <div className="contact-side">
           <button
             type="button"
-            className="contact-side-card contact-side-card-qq reveal"
+            className="contact-side-card contact-side-card-qq reveal tilt-card"
             style={{ "--i": 2 } as CSSProperties}
             onClick={onOpenQQ}
           >
@@ -118,7 +124,7 @@ export default function Contact({ onOpenQQ }: ContactProps) {
           </button>
 
           <a
-            className="contact-side-card contact-side-card-bili reveal"
+            className="contact-side-card contact-side-card-bili reveal tilt-card"
             style={{ "--i": 3 } as CSSProperties}
             href="https://space.bilibili.com/456713538"
             target="_blank"

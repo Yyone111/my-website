@@ -7,8 +7,21 @@ import NowCard from "../components/NowCard";
 import MagneticButton from "../components/MagneticButton";
 import ScrollReveal from "../components/ScrollReveal";
 import MouseParallax from "../components/MouseParallax";
+import ScrollMarquee from "../components/ScrollMarquee";
+import GradientBorder from "../components/GradientBorder";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import { HERO_SLOGANS, STATS } from "../data";
+
+const MARQUEE_ITEMS = [
+  "REACT",
+  "VITE",
+  "TYPESCRIPT",
+  "NODE.JS",
+  "全栈开发",
+  "保持热爱",
+  "设计与交互",
+  "慢慢来 比较快",
+];
 
 interface CountUpProps {
   value: string;
@@ -243,11 +256,15 @@ export default function Home({ onNavigate }: HomeProps) {
         ))}
       </div>
 
+      <ScrollMarquee items={MARQUEE_ITEMS} />
+
       <ScrollReveal delay={100}>
-        <div className="motto-anchor">
-          <TypeMotto />
-          <NowCard />
-        </div>
+        <GradientBorder className="motto-glow-border" borderRadius={26}>
+          <div className="motto-anchor">
+            <TypeMotto />
+            <NowCard />
+          </div>
+        </GradientBorder>
       </ScrollReveal>
 
       <ScrollReveal delay={150}>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
+import TextScramble from "../components/TextScramble";
 import { MILESTONES } from "../data";
 
 const PRINCIPLES = [
@@ -35,7 +36,10 @@ export default function About({ onNavigate }: AboutProps) {
       />
 
       {/* 一句话主张：紧凑的引文条，替代原来占满屏的滚动缩放大标题 */}
-      <figure className="about-quote reveal" style={{ "--i": 1 } as CSSProperties}>
+      <figure
+        className="about-quote reveal"
+        style={{ "--i": 1 } as CSSProperties}
+      >
         <blockquote>写给人看的代码，做给人用的产品。</blockquote>
         <figcaption>Code for humans · Products for people</figcaption>
       </figure>
@@ -133,7 +137,9 @@ export default function About({ onNavigate }: AboutProps) {
               <div className="milestone-body">
                 <div className="milestone-head">
                   <span className="milestone-period">{item.period}</span>
-                  <h4 className="milestone-title">{item.title}</h4>
+                  <h4 className="milestone-title">
+                    <TextScramble text={item.title} speed={26} />
+                  </h4>
                   <span className="milestone-tag">{item.tag}</span>
                 </div>
                 <p className="milestone-text">{item.text}</p>
