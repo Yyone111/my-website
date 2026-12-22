@@ -13635,8 +13635,8 @@ a:focus-visible,
   animation: coverShine 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-/* ---- 2. 全局点击涟漪 ---- */
-.click-ripple-layer {
+/* ---- 2. 全局点击反馈：光点迸发 + 渐变细环 ---- */
+.click-burst-layer {
   position: fixed;
   inset: 0;
   z-index: 9997;
@@ -13644,31 +13644,89 @@ a:focus-visible,
   overflow: hidden;
 }
 
-.click-ripple {
+/* 每次点击的锚点：零尺寸容器，子元素以它为圆心展开 */
+.click-burst {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 50%;
-  border: 2px solid rgba(79, 124, 255, 0.55);
-  background: radial-gradient(
-    circle,
-    rgba(79, 124, 255, 0.28) 0%,
-    rgba(79, 124, 255, 0) 70%
-  );
-  animation: clickRipple 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  width: 0;
+  height: 0;
+  --spark-green: #7bbf52;
+  --spark-blue: #4f7cff;
 }
 
-@keyframes clickRipple {
+/* 渐变细环：conic 渐变 + 环形遮罩，扩散时轻微旋转并淡出 */
+.click-burst-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    var(--spark-green),
+    var(--spark-blue),
+    var(--spark-green)
+  );
+  -webkit-mask: radial-gradient(
+    circle,
+    transparent calc(50% - 1.2px),
+    #000 calc(50% - 1.1px) 50%,
+    transparent 50%
+  );
+  mask: radial-gradient(
+    circle,
+    transparent calc(50% - 1.2px),
+    #000 calc(50% - 1.1px) 50%,
+    transparent 50%
+  );
+  animation: clickBurstRing 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes clickBurstRing {
   0% {
-    transform: scale(0.3);
+    transform: scale(0.25) rotate(0deg);
     opacity: 0.95;
   }
-  55% {
+  60% {
     opacity: 0.45;
   }
   100% {
-    transform: scale(6.5);
+    transform: scale(1.5) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* 向外飞散的小光点：绿蓝交替，越飞越淡越小 */
+.click-burst-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size, 3px);
+  height: var(--size, 3px);
+  margin: calc(var(--size, 3px) / -2) 0 0 calc(var(--size, 3px) / -2);
+  border-radius: 50%;
+  background: var(--spark-blue);
+  box-shadow: 0 0 6px rgba(79, 124, 255, 0.55);
+  animation: clickBurstSpark 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.click-burst-spark:nth-child(2n) {
+  background: var(--spark-green);
+  box-shadow: 0 0 6px rgba(123, 191, 82, 0.5);
+}
+
+@keyframes clickBurstSpark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.2);
     opacity: 0;
   }
 }
@@ -13788,13 +13846,17 @@ a:focus-visible,
   background: rgba(255, 255, 255, 0.05);
 }
 
-[data-theme="dark"] .click-ripple {
-  border-color: rgba(138, 175, 255, 0.55);
-  background: radial-gradient(
-    circle,
-    rgba(138, 175, 255, 0.26) 0%,
-    rgba(138, 175, 255, 0) 70%
-  );
+[data-theme="dark"] .click-burst {
+  --spark-green: #a4e07c;
+  --spark-blue: #8fb0ff;
+}
+
+[data-theme="dark"] .click-burst-spark {
+  box-shadow: 0 0 7px rgba(143, 176, 255, 0.6);
+}
+
+[data-theme="dark"] .click-burst-spark:nth-child(2n) {
+  box-shadow: 0 0 7px rgba(164, 224, 124, 0.55);
 }
 
 /* ---- 8. 触摸设备 / 窄屏：关闭倾斜与光斑 ---- */
@@ -13834,6 +13896,525 @@ a:focus-visible,
 
   .page-head-title:hover .page-head-title-char,
   .page-head-title:hover .page-head-title-char:nth-child(2n) {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   子页面优化 v6：联系页改为 Bento 版式（大邮件卡 + 社交侧卡 + 底部横条）
+   ========================================================================== */
+
+.contact-page .contact-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* ---- 主卡：邮箱名片 ---- */
+.contact-page .contact-mail-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 30px;
+  border-radius: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba(79, 124, 255, 0.09),
+      transparent 58%
+    ),
+    radial-gradient(
+      90% 80% at 0% 100%,
+      rgba(123, 191, 82, 0.1),
+      transparent 60%
+    ),
+    #ffffff;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 14px 32px -22px rgba(18, 32, 58, 0.28);
+  overflow: hidden;
+}
+
+/* 右下角虚线圆弧，做一点“信封”氛围，不抢内容 */
+.contact-page .contact-mail-card::after {
+  content: "";
+  position: absolute;
+  right: -74px;
+  bottom: -96px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 1px dashed rgba(79, 124, 255, 0.18);
+  pointer-events: none;
+}
+
+.contact-page .contact-mail-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-page .contact-mail-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(79, 124, 255, 0.1);
+  color: #4f7cff;
+}
+
+.contact-page .contact-mail-icon .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.contact-page .contact-mail-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #86868b;
+}
+
+.contact-page .contact-mail-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+}
+
+.contact-page .contact-mail-address {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px dashed rgba(15, 23, 42, 0.16);
+  background: rgba(248, 250, 253, 0.92);
+  color: #1d1d1f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.contact-page .contact-mail-address:hover {
+  border-color: rgba(79, 124, 255, 0.45);
+  background: #f3f7ff;
+  transform: translateY(-1px);
+}
+
+.contact-page .contact-mail-address:focus-visible {
+  outline: 2px solid rgba(79, 124, 255, 0.55);
+  outline-offset: 2px;
+}
+
+.contact-page .contact-mail-address-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-page .contact-mail-copy {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(79, 124, 255, 0.1);
+  color: #3f6cac;
+  font-family: inherit;
+  font-size: 12px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.contact-page .contact-mail-address.is-done {
+  border-color: rgba(47, 143, 107, 0.45);
+  background: #f2faf6;
+}
+
+.contact-page .contact-mail-address.is-done .contact-mail-copy {
+  background: rgba(47, 143, 107, 0.14);
+  color: #2f8f6b;
+}
+
+.contact-page .contact-mail-address.is-fail {
+  border-color: rgba(192, 74, 74, 0.42);
+}
+
+.contact-page .contact-mail-address.is-fail .contact-mail-copy {
+  background: rgba(192, 74, 74, 0.1);
+  color: #c04a4a;
+}
+
+.contact-page .contact-mail-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #6e6e73;
+}
+
+.contact-page .contact-mail-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #7bbf52, #4f7cff);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 22px -12px rgba(79, 124, 255, 0.65);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.contact-page .contact-mail-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -12px rgba(79, 124, 255, 0.7);
+  text-decoration: none;
+}
+
+.contact-page .contact-mail-cta .ui-icon {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.25s ease;
+}
+
+.contact-page .contact-mail-cta:hover .ui-icon {
+  transform: translateX(3px);
+}
+
+/* ---- 侧栏：两枚横向社交卡 ---- */
+.contact-page .contact-side {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 18px;
+  min-width: 0;
+}
+
+.contact-page .contact-side-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(18, 32, 58, 0.05),
+    0 10px 24px -20px rgba(18, 32, 58, 0.24);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+}
+
+.contact-page .contact-side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contact-page .contact-side-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(79, 124, 255, 0.22);
+  box-shadow: 0 18px 34px -24px rgba(18, 32, 58, 0.4);
+  text-decoration: none;
+}
+
+.contact-page .contact-side-card:focus-visible {
+  outline: 2px solid rgba(79, 124, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.contact-page .contact-side-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.contact-page .contact-side-icon .ui-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.contact-page .contact-side-card-qq .contact-side-icon {
+  background: rgba(18, 183, 245, 0.12);
+  color: #0da3dc;
+}
+
+.contact-page .contact-side-card-bili .contact-side-icon {
+  background: rgba(251, 114, 153, 0.12);
+  color: #f0608c;
+}
+
+.contact-page .contact-side-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.contact-page .contact-side-label {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.contact-page .contact-side-value {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #86868b;
+}
+
+.contact-page .contact-side-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: #c3c8d1;
+  transition:
+    transform 0.25s ease,
+    color 0.25s ease;
+}
+
+.contact-page .contact-side-arrow .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.contact-page .contact-side-card:hover .contact-side-arrow {
+  transform: translateX(3px);
+  color: #4f7cff;
+}
+
+/* ---- 底部横条 ---- */
+.contact-page .contact-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  margin-top: 18px;
+  padding: 18px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: linear-gradient(100deg, #f4f9ef 0%, #f2f6ff 58%, #eaf1ff 100%);
+}
+
+.contact-page .contact-strip-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.contact-page .contact-strip-hours {
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+.contact-page .contact-strip-text {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #4b5563;
+}
+
+.contact-page .contact-strip-cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.contact-page .contact-strip-cta:hover {
+  transform: translateY(-2px);
+  background: #000000;
+  text-decoration: none;
+}
+
+.contact-page .contact-strip-cta .ui-icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.25s ease;
+}
+
+.contact-page .contact-strip-cta:hover .ui-icon {
+  transform: translateX(3px);
+}
+
+/* ---- 暗色模式 ---- */
+[data-theme="dark"] .contact-page .contact-mail-card {
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba(79, 124, 255, 0.18),
+      transparent 58%
+    ),
+    radial-gradient(
+      90% 80% at 0% 100%,
+      rgba(123, 191, 82, 0.14),
+      transparent 60%
+    ),
+    #171b24;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .contact-page .contact-mail-card::after {
+  border-color: rgba(143, 176, 255, 0.2);
+}
+
+[data-theme="dark"] .contact-page .contact-mail-title,
+[data-theme="dark"] .contact-page .contact-side-label {
+  color: #f2f4f8;
+}
+
+[data-theme="dark"] .contact-page .contact-mail-kicker,
+[data-theme="dark"] .contact-page .contact-mail-desc,
+[data-theme="dark"] .contact-page .contact-side-value,
+[data-theme="dark"] .contact-page .contact-strip-hours {
+  color: #a1a1a6;
+}
+
+[data-theme="dark"] .contact-page .contact-mail-address {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e8ecf3;
+}
+
+[data-theme="dark"] .contact-page .contact-mail-address:hover {
+  background: rgba(79, 124, 255, 0.14);
+  border-color: rgba(143, 176, 255, 0.5);
+}
+
+[data-theme="dark"] .contact-page .contact-mail-copy {
+  background: rgba(143, 176, 255, 0.18);
+  color: #a9c2ff;
+}
+
+[data-theme="dark"] .contact-page .contact-side-card {
+  background: #171b24;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .contact-page .contact-side-card:hover {
+  border-color: rgba(143, 176, 255, 0.32);
+}
+
+[data-theme="dark"] .contact-page .contact-strip {
+  background: linear-gradient(
+    100deg,
+    rgba(123, 191, 82, 0.14),
+    rgba(79, 124, 255, 0.16)
+  );
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] .contact-page .contact-strip-text {
+  color: #b9c2cf;
+}
+
+[data-theme="dark"] .contact-page .contact-strip-cta {
+  background: #f2f4f8;
+  color: #12151c;
+}
+
+/* ---- 响应式 ---- */
+@media (max-width: 980px) {
+  .contact-page .contact-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-page .contact-side {
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-page .contact-mail-card {
+    padding: 22px 20px;
+  }
+
+  .contact-page .contact-mail-title {
+    font-size: 22px;
+  }
+
+  .contact-page .contact-mail-address {
+    padding: 12px 14px;
+    font-size: 13.5px;
+  }
+
+  .contact-page .contact-mail-cta,
+  .contact-page .contact-strip-cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .contact-page .contact-strip {
+    padding: 16px 18px;
+  }
+}
+
+/* ---- 减少动效 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .contact-page .contact-mail-address,
+  .contact-page .contact-mail-cta,
+  .contact-page .contact-mail-cta .ui-icon,
+  .contact-page .contact-side-card,
+  .contact-page .contact-side-arrow,
+  .contact-page .contact-strip-cta,
+  .contact-page .contact-strip-cta .ui-icon {
+    transition: none;
+  }
+
+  .contact-page .contact-mail-address:hover,
+  .contact-page .contact-mail-cta:hover,
+  .contact-page .contact-side-card:hover,
+  .contact-page .contact-strip-cta:hover {
     transform: none;
   }
 }

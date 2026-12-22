@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
@@ -6,7 +7,39 @@ interface ContactProps {
   onOpenQQ: () => void;
 }
 
+const EMAIL = "yangyao596@gmail.com";
+
+type CopyState = "idle" | "done" | "fail";
+
+const COPY_LABEL: Record<CopyState, string> = {
+  idle: "点击复制",
+  done: "已复制",
+  fail: "复制失败",
+};
+
 export default function Contact({ onOpenQQ }: ContactProps) {
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const handleCopy = async () => {
+    let next: CopyState = "done";
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      next = "fail";
+    }
+    setCopyState(next);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopyState("idle"), 1800);
+  };
+
   return (
     <div className="page-shell contact-page">
       <PageHeader
@@ -15,105 +48,121 @@ export default function Contact({ onOpenQQ }: ContactProps) {
         desc="无论是合作机会还是技术交流，都欢迎随时联系。工作日通常在 24 小时内回复。"
       />
 
-      {/* 三种联系方式：紧凑三列小卡 */}
-      <section className="contact-channels">
-        <a
-          href="mailto:yangyao596@gmail.com"
-          className="contact-channel reveal"
+      <div className="contact-bento">
+        {/* 主卡：把邮箱做成一块可复制的“名片” */}
+        <section
+          className="contact-mail-card reveal"
           style={{ "--i": 1 } as CSSProperties}
         >
-          <span className="contact-channel-icon contact-channel-icon-email">
-            <UiIcon name="email" />
-          </span>
-          <div className="contact-channel-body">
-            <h3>邮箱</h3>
-            <p className="contact-channel-value">yangyao596@gmail.com</p>
-            <p className="contact-channel-desc">
-              合作、外包或技术交流，工作日 24h 内回复
-            </p>
+          <div className="contact-mail-top">
+            <span className="contact-mail-icon">
+              <UiIcon name="email" />
+            </span>
+            <span className="contact-mail-kicker">首选方式 · EMAIL</span>
           </div>
-          <span className="contact-channel-action">
-            写封邮件 <UiIcon name="arrow" />
-          </span>
-        </a>
 
-        <button
-          type="button"
-          className="contact-channel reveal"
-          style={{ "--i": 2 } as CSSProperties}
-          onClick={onOpenQQ}
-        >
-          <span className="contact-channel-icon contact-channel-icon-qq">
-            <UiIcon name="chat" />
-          </span>
-          <div className="contact-channel-body">
-            <h3>QQ</h3>
-            <p className="contact-channel-value">扫码添加</p>
-            <p className="contact-channel-desc">即时沟通，扫码后直接发起对话</p>
-          </div>
-          <span className="contact-channel-action">
-            显示二维码 <UiIcon name="arrow" />
-          </span>
-        </button>
+          <h3 className="contact-mail-title">
+            写封邮件，
+            <br />
+            聊聊你的想法
+          </h3>
 
-        <a
-          href="https://space.bilibili.com/456713538"
-          target="_blank"
-          rel="noreferrer"
-          className="contact-channel reveal"
-          style={{ "--i": 3 } as CSSProperties}
-        >
-          <span className="contact-channel-icon contact-channel-icon-bili">
-            <UiIcon name="play" />
-          </span>
-          <div className="contact-channel-body">
-            <h3>哔哩哔哩</h3>
-            <p className="contact-channel-value">@杨尧的B站</p>
-            <p className="contact-channel-desc">
-              日常记录、折腾过程与一些不太正经的分享
-            </p>
-          </div>
-          <span className="contact-channel-action">
-            前往主页 <UiIcon name="arrow" />
-          </span>
-        </a>
-      </section>
-
-      {/* 在线状态 + 合作邀约：一窄一宽组合，避免整页堆叠超长卡片 */}
-      <div className="contact-bottom">
-        <section
-          className="contact-status-card reveal"
-          style={{ "--i": 4 } as CSSProperties}
-        >
-          <div className="availability-indicator">
-            <span className="availability-dot" />
-            <span className="availability-text">在线</span>
-          </div>
-          <h4>工作日 10:00 - 22:00</h4>
-          <p>其它时间消息可能延迟处理，看到会回</p>
-        </section>
-
-        <section
-          className="contact-cta-card reveal"
-          style={{ "--i": 5 } as CSSProperties}
-        >
-          <div className="contact-cta-card-body">
-            <p className="contact-cta-kicker">AVAILABLE FOR WORK</p>
-            <h2>正在寻找新的合作机会</h2>
-            <p className="contact-cta-desc">
-              可以承接网站重构、性能优化与全栈小项目，也可以只是聊聊技术。
-              右下角的小Y也能先回答一些关于站点与经历的问题。
-            </p>
-          </div>
-          <a
-            className="contact-cta-button"
-            href="mailto:yangyao596@gmail.com"
+          <button
+            type="button"
+            className={`contact-mail-address is-${copyState}`}
+            onClick={handleCopy}
+            aria-label={`复制邮箱地址 ${EMAIL}`}
           >
-            发送邮件
+            <span className="contact-mail-address-text">{EMAIL}</span>
+            <span
+              className="contact-mail-copy"
+              role="status"
+              aria-live="polite"
+            >
+              {COPY_LABEL[copyState]}
+            </span>
+          </button>
+
+          <p className="contact-mail-desc">
+            合作、外包或技术交流都欢迎，描述得越具体，回复会越有用。
+          </p>
+
+          <a className="contact-mail-cta" href={`mailto:${EMAIL}`}>
+            打开邮件应用
             <UiIcon name="arrow" />
           </a>
         </section>
+
+        {/* 侧栏：两个社交入口，竖版小卡填满高度 */}
+        <div className="contact-side">
+          <button
+            type="button"
+            className="contact-side-card contact-side-card-qq reveal"
+            style={{ "--i": 2 } as CSSProperties}
+            onClick={onOpenQQ}
+          >
+            <span className="contact-side-top">
+              <span className="contact-side-icon">
+                <UiIcon name="chat" />
+              </span>
+              <span className="contact-side-arrow">
+                <UiIcon name="arrow" />
+              </span>
+            </span>
+            <span className="contact-side-body">
+              <span className="contact-side-label">QQ</span>
+              <span className="contact-side-value">
+                扫码添加，即时沟通，扫码后直接发起对话
+              </span>
+            </span>
+          </button>
+
+          <a
+            className="contact-side-card contact-side-card-bili reveal"
+            style={{ "--i": 3 } as CSSProperties}
+            href="https://space.bilibili.com/456713538"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="contact-side-top">
+              <span className="contact-side-icon">
+                <UiIcon name="play" />
+              </span>
+              <span className="contact-side-arrow">
+                <UiIcon name="arrow" />
+              </span>
+            </span>
+            <span className="contact-side-body">
+              <span className="contact-side-label">哔哩哔哩</span>
+              <span className="contact-side-value">
+                @杨尧的B站，日常记录、折腾过程与一些不太正经的分享
+              </span>
+            </span>
+          </a>
+        </div>
       </div>
+
+      {/* 底部横条：在线状态 + 合作状态，一行读完 */}
+      <section
+        className="contact-strip reveal"
+        style={{ "--i": 4 } as CSSProperties}
+      >
+        <div className="contact-strip-status">
+          <span className="availability-indicator">
+            <span className="availability-dot" />
+            <span className="availability-text">在线</span>
+          </span>
+          <span className="contact-strip-hours">工作日 10:00 - 22:00</span>
+        </div>
+        <p className="contact-strip-text">
+          正在寻找新的合作机会 ——
+          可承接网站重构、性能优化与全栈小项目，也欢迎只是聊聊技术。
+        </p>
+        <a className="contact-strip-cta" href={`mailto:${EMAIL}`}>
+          发送邮件
+          <UiIcon name="arrow" />
+        </a>
+      </section>
     </div>
   );
 }
