@@ -102,7 +102,6 @@ const CatSVG = memo(function CatSVG({ state }: CatSVGProps) {
 
 export default function PixelPet() {
   const [state, setState] = useState(STATES.IDLE);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
   const [visible, setVisible] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const petRef = useRef<HTMLDivElement | null>(null);
@@ -139,21 +138,37 @@ export default function PixelPet() {
     timerRef.current = setTimeout(() => setState(STATES.IDLE), 2000);
   };
 
-  // 鼠标跟随（仅在 FOLLOW 状态）
+  // 鼠标跟随（FOLLOW 状态）：rAF 节流 + transform 替代 left/top
   useEffect(() => {
     if (state !== STATES.FOLLOW) return undefined;
+
+    let targetX = 0;
+    let targetY = 0;
+    let rafId = 0;
 
     const onMove = (e: MouseEvent) => {
       const pet = petRef.current;
       if (!pet) return;
       const rect = pet.getBoundingClientRect();
-      const targetX = e.clientX - rect.width / 2;
-      const targetY = e.clientY - rect.height / 2;
-      setPos({ x: targetX, y: targetY });
+      targetX = e.clientX - rect.width / 2;
+      targetY = e.clientY - rect.height / 2;
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (petRef.current) {
+            petRef.current.style.left = `${targetX}px`;
+            petRef.current.style.top = `${targetY}px`;
+          }
+        });
+      }
     };
 
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(rafId);
+    };
   }, [state]);
 
   if (!visible) return null;
@@ -162,14 +177,16 @@ export default function PixelPet() {
     <div
       ref={petRef}
       className={`pixel-pet pixel-pet-${state}`}
-      style={{
-        left: pos.x || undefined,
-        top: pos.y || undefined,
-      }}
       onClick={handleClick}
       role="button"
       aria-label="像素小猫宠物"
       tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
     >
       <CatSVG state={state} />
       <button

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
@@ -10,7 +10,9 @@ const ALL = "全部";
 
 export default function Projects() {
   const [active, setActive] = useState<string>(ALL);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const tiltRef = useTiltCards();
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const categories = useMemo(
     () => [ALL, ...Array.from(new Set(PROJECTS.map((p) => p.category)))],
@@ -24,6 +26,51 @@ export default function Projects() {
         : PROJECTS.filter((project) => project.category === active),
     [active],
   );
+
+  const handleCategoryChange = useCallback(
+    (category: string) => {
+      if (category === active || isTransitioning) return;
+
+      setIsTransitioning(true);
+
+      // 先让现有卡片飞出
+      const cards = gridRef.current?.querySelectorAll(".project-card");
+      cards?.forEach((card, i) => {
+        (card as HTMLElement).style.setProperty("--exit-delay", `${i * 30}ms`);
+        card.classList.add("is-exiting");
+      });
+
+      // 等待飞出动画完成后切换
+      setTimeout(() => {
+        setActive(category);
+        setIsTransitioning(false);
+      }, 200);
+    },
+    [active, isTransitioning],
+  );
+
+  // 光标追踪渐变效果
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const card = (e.target as HTMLElement).closest(
+        ".project-card-interactive",
+      );
+      if (!card) return;
+
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      (card as HTMLElement).style.setProperty("--cursor-x", `${x}%`);
+      (card as HTMLElement).style.setProperty("--cursor-y", `${y}%`);
+    };
+
+    grid.addEventListener("pointermove", handlePointerMove, { passive: true });
+    return () => grid.removeEventListener("pointermove", handlePointerMove);
+  }, [active]);
 
   return (
     <div className="page-shell" ref={tiltRef}>
@@ -43,7 +90,8 @@ export default function Projects() {
             type="button"
             className={`filter-chip ${active === category ? "is-active" : ""}`}
             aria-pressed={active === category}
-            onClick={() => setActive(category)}
+            onClick={() => handleCategoryChange(category)}
+            disabled={isTransitioning}
           >
             {category}
             <span className="filter-chip-count">
@@ -55,13 +103,21 @@ export default function Projects() {
         ))}
       </div>
 
-      {/* key 绑定筛选值：切换分类时整组重挂载，入场动画会重新播放 */}
-      <div className="projects-grid projects-page-grid" key={active}>
+      <div
+        className="projects-grid projects-page-grid"
+        ref={gridRef}
+        key={active}
+      >
         {list.map((project, index) => (
           <article
             key={project.key}
-            className="project-card tilt-card"
-            style={{ "--i": index } as CSSProperties}
+            className="project-card tilt-card project-card-interactive"
+            style={
+              {
+                "--i": index,
+                "--enter-delay": `${index * 60}ms`,
+              } as CSSProperties
+            }
           >
             <div className="project-card-body">
               <div
@@ -75,6 +131,8 @@ export default function Projects() {
                 <span className="project-cover-meta">{project.meta}</span>
                 <span className="project-cover-year">{project.year}</span>
                 <span className="project-glare" aria-hidden="true" />
+                {/* 光标追踪渐变层 */}
+                <span className="project-cursor-glow" aria-hidden="true" />
               </div>
               <div className="project-info">
                 <div className="project-title-row">
@@ -85,8 +143,18 @@ export default function Projects() {
                 </div>
                 <p className="project-desc">{project.detail}</p>
                 <div className="project-tags">
-                  {project.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
+                  {project.tags.map((tag, tagIndex) => (
+                    <span
+                      key={tag}
+                      className="project-tag-animated"
+                      style={
+                        {
+                          "--tag-delay": `${tagIndex * 80}ms`,
+                        } as CSSProperties
+                      }
+                    >
+                      {tag}
+                    </span>
                   ))}
                 </div>
               </div>

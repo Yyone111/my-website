@@ -15,7 +15,7 @@ interface CanvasAnimationOptions {
 
 /**
  * 通用 Canvas 动画 hook
- * - 自动处理 DPR 适配与 resize
+ * - 自动处理 DPR 适配与 resize（150ms 防抖）
  * - 根据 visible / reduced 自动启停 rAF 循环
  * - reduced 模式下只绘制一帧静态画面
  */
@@ -37,6 +37,7 @@ export default function useCanvasAnimation(
     let width = 0;
     let height = 0;
     let rafId = 0;
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
     const resize = () => {
       width = window.innerWidth;
@@ -46,6 +47,11 @@ export default function useCanvasAnimation(
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
+    const onResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 150);
     };
 
     const loop = (time: number) => {
@@ -63,11 +69,12 @@ export default function useCanvasAnimation(
       rafId = requestAnimationFrame(loop);
     }
 
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      if (resizeTimer) clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
     };
   }, [reduced, visible, canvasRef]);
 }

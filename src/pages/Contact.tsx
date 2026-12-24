@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
@@ -19,10 +19,60 @@ const COPY_LABEL: Record<CopyState, string> = {
   fail: "复制失败",
 };
 
+// 打字机效果 Hook
+function useTypewriter(text: string, speed = 80, delay = 300) {
+  const [displayText, setDisplayText] = useState("");
+  const [isComplete, setIsComplete] = useState(false);
+
+  useEffect(() => {
+    setDisplayText("");
+    setIsComplete(false);
+    let index = 0;
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const startTyping = () => {
+      const type = () => {
+        if (index < text.length) {
+          setDisplayText(text.slice(0, index + 1));
+          index++;
+          timeoutId = setTimeout(type, speed);
+        } else {
+          setIsComplete(true);
+        }
+      };
+      type();
+    };
+
+    timeoutId = setTimeout(startTyping, delay);
+
+    return () => clearTimeout(timeoutId);
+  }, [text, speed, delay]);
+
+  return { displayText, isComplete };
+}
+
+// 撒花粒子
+interface Confetti {
+  id: number;
+  x: number;
+  y: number;
+  color: string;
+  angle: number;
+  velocity: number;
+}
+
 export default function Contact({ onOpenQQ }: ContactProps) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
+  const [confetti, setConfetti] = useState<Confetti[]>([]);
   const timerRef = useRef<number | null>(null);
   const tiltRef = useTiltCards();
+  const copyBtnRef = useRef<HTMLButtonElement>(null);
+
+  const { displayText, isComplete } = useTypewriter(
+    "写封邮件，聊聊你的想法",
+    100,
+    500,
+  );
 
   useEffect(
     () => () => {
@@ -31,10 +81,40 @@ export default function Contact({ onOpenQQ }: ContactProps) {
     [],
   );
 
+  // 撒花动画
+  const spawnConfetti = useCallback(() => {
+    const btn = copyBtnRef.current;
+    if (!btn) return;
+
+    const rect = btn.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const colors = ["#4f7cff", "#ff6b9d", "#ffd93d", "#6bcf7f", "#a855f7"];
+    const particles: Confetti[] = [];
+
+    for (let i = 0; i < 24; i++) {
+      particles.push({
+        id: Date.now() + i,
+        x: centerX,
+        y: centerY,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        angle: (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.5,
+        velocity: 4 + Math.random() * 6,
+      });
+    }
+
+    setConfetti(particles);
+
+    // 动画结束后清除
+    setTimeout(() => setConfetti([]), 1200);
+  }, []);
+
   const handleCopy = async () => {
     let next: CopyState = "done";
     try {
       await navigator.clipboard.writeText(EMAIL);
+      spawnConfetti();
     } catch {
       next = "fail";
     }
@@ -67,13 +147,13 @@ export default function Contact({ onOpenQQ }: ContactProps) {
             <span className="contact-mail-kicker">首选方式 · EMAIL</span>
           </div>
 
-          <h3 className="contact-mail-title">
-            写封邮件，
-            <br />
-            聊聊你的想法
+          <h3 className="contact-mail-title contact-mail-title-typewriter">
+            {displayText}
+            {!isComplete && <span className="typewriter-cursor">|</span>}
           </h3>
 
           <button
+            ref={copyBtnRef}
             type="button"
             className={`contact-mail-address is-${copyState}`}
             onClick={handleCopy}
@@ -121,6 +201,7 @@ export default function Contact({ onOpenQQ }: ContactProps) {
                 扫码添加，即时沟通，扫码后直接发起对话
               </span>
             </span>
+            <span className="contact-card-glow" aria-hidden="true" />
           </button>
 
           <a
@@ -144,6 +225,7 @@ export default function Contact({ onOpenQQ }: ContactProps) {
                 @杨尧的B站，日常记录、折腾过程与一些不太正经的分享
               </span>
             </span>
+            <span className="contact-card-glow" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -154,8 +236,11 @@ export default function Contact({ onOpenQQ }: ContactProps) {
         style={{ "--i": 4 } as CSSProperties}
       >
         <div className="contact-strip-status">
-          <span className="availability-indicator">
-            <span className="availability-dot" />
+          <span className="availability-indicator availability-indicator-pulse">
+            <span className="availability-dot">
+              <span className="availability-dot-inner" />
+              <span className="availability-dot-ping" />
+            </span>
             <span className="availability-text">在线</span>
           </span>
           <span className="contact-strip-hours">工作日 10:00 - 22:00</span>
@@ -169,6 +254,27 @@ export default function Contact({ onOpenQQ }: ContactProps) {
           <UiIcon name="arrow" />
         </a>
       </section>
+
+      {/* 撒花粒子层 */}
+      {confetti.length > 0 && (
+        <div className="confetti-layer" aria-hidden="true">
+          {confetti.map((particle) => (
+            <span
+              key={particle.id}
+              className="confetti-particle"
+              style={
+                {
+                  "--x": particle.x,
+                  "--y": particle.y,
+                  "--color": particle.color,
+                  "--angle": `${particle.angle}rad`,
+                  "--velocity": particle.velocity,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 /**
  * 全局点击反馈：光点迸发 + 渐变细环
  * - pointerdown 位置生成一圈渐变细环与数颗向外飞散的小光点，纯 transform/opacity 动画
+ * - 仅响应鼠标左键（button === 0），右键/中键不触发
  * - 输入框内的点击不触发，避免干扰文字编辑
  * - 尊重 prefers-reduced-motion：命中后不监听事件
  */
@@ -49,6 +50,9 @@ export default function ClickRipple() {
     if (reduced) return undefined;
 
     const handlePointerDown = (event: PointerEvent) => {
+      // 仅响应左键点击
+      if (event.button !== 0) return;
+
       const target = event.target as HTMLElement | null;
       if (
         target?.closest(

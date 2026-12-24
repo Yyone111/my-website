@@ -11,6 +11,7 @@ import type {
  * - 鼠标在卡片上移动时，卡片内部产生跟随鼠标的光斑
  * - 光斑使用 radial-gradient，颜色跟随主题
  * - 同时卡片产生轻微 3D 倾斜
+ * - 鼠标离开时光斑平滑回到中心（通过 CSS transition 过渡）
  */
 
 interface SpotlightCardProps {
@@ -38,6 +39,8 @@ export default function SpotlightCard({
     (e: ReactPointerEvent<HTMLElement>) => {
       const el = cardRef.current;
       if (!el) return;
+      // 移动中移除过渡类，保证光斑即时跟随
+      el.classList.remove("is-settling");
       const rect = el.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -61,6 +64,8 @@ export default function SpotlightCard({
   const onPointerLeave = useCallback(() => {
     const el = cardRef.current;
     if (!el) return;
+    // 添加过渡类，让光斑和倾斜平滑回到中心
+    el.classList.add("is-settling");
     el.style.setProperty("--spot-x", "50%");
     el.style.setProperty("--spot-y", "50%");
     el.style.setProperty("--tilt-rx", "0deg");

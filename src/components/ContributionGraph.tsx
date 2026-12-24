@@ -159,7 +159,7 @@ const MONTH_LABELS = [
  * GitHub 风格年度贡献热力图
  * - 52 周 × 7 天网格，色块深浅代表当日贡献量
  * - 悬停显示日期和贡献数
- * - 入场时逐列点亮，模拟「时间流过」
+ * - 进入视口时逐列点亮，模拟「时间流过」
  * - 底部汇总：总贡献数 + 活跃天数 + 最长连续
  */
 export default function ContributionGraph() {
@@ -234,27 +234,38 @@ export default function ContributionGraph() {
 
   const reduced = usePrefersReducedMotion();
 
-  // 入场逐列揭示动画
+  // 进入视口后启动逐列揭示动画（IntersectionObserver 替代立即 rAF）
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
     if (reduced) {
       setRevealedCols(weeks.length);
       return undefined;
     }
 
-    let col = 0;
-    const total = weeks.length;
-    const step = () => {
-      col += 2;
-      setRevealedCols(Math.min(col, total));
-      if (col < total) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+
+        let col = 0;
+        const total = weeks.length;
+        const step = () => {
+          col += 2;
+          setRevealedCols(Math.min(col, total));
+          if (col < total) {
+            requestAnimationFrame(step);
+          }
+        };
         requestAnimationFrame(step);
-      }
-    };
-    const timer = setTimeout(() => {
-      requestAnimationFrame(step);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [weeks.length]);
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [weeks.length, reduced]);
 
   // 月份标签位置（用 col 索引做 key，避免跨年同月重复）
   const monthLabels = useMemo(() => {
