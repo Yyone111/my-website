@@ -55,9 +55,7 @@ export default function Projects() {
     if (!grid) return;
 
     const handlePointerMove = (e: PointerEvent) => {
-      const card = (e.target as HTMLElement).closest(
-        ".project-card-interactive",
-      );
+      const card = (e.target as HTMLElement).closest(".project-card-interactive");
       if (!card) return;
 
       const rect = card.getBoundingClientRect();
@@ -68,8 +66,35 @@ export default function Projects() {
       (card as HTMLElement).style.setProperty("--cursor-y", `${y}%`);
     };
 
+    // 点击涟漪效果
+    const handleClick = (e: MouseEvent) => {
+      const card = (e.target as HTMLElement).closest(".project-card-interactive");
+      if (!card) return;
+
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const size = Math.max(rect.width, rect.height);
+
+      const ripple = document.createElement("span");
+      ripple.className = "project-card-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${x - size / 2}px`;
+      ripple.style.top = `${y - size / 2}px`;
+
+      card.appendChild(ripple);
+
+      // 动画结束后移除
+      setTimeout(() => ripple.remove(), 600);
+    };
+
     grid.addEventListener("pointermove", handlePointerMove, { passive: true });
-    return () => grid.removeEventListener("pointermove", handlePointerMove);
+    grid.addEventListener("click", handleClick);
+    return () => {
+      grid.removeEventListener("pointermove", handlePointerMove);
+      grid.removeEventListener("click", handleClick);
+    };
   }, [active]);
 
   return (

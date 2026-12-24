@@ -56,9 +56,10 @@ interface Confetti {
   id: number;
   x: number;
   y: number;
+  targetX: number;
+  targetY: number;
   color: string;
-  angle: number;
-  velocity: number;
+  rotation: number;
 }
 
 export default function Contact({ onOpenQQ }: ContactProps) {
@@ -94,13 +95,20 @@ export default function Contact({ onOpenQQ }: ContactProps) {
     const particles: Confetti[] = [];
 
     for (let i = 0; i < 24; i++) {
+      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.5;
+      const velocity = 80 + Math.random() * 120;
+      // 预计算目标位置（使用 JS 的 cos/sin）
+      const targetX = centerX + Math.cos(angle) * velocity;
+      const targetY = centerY + Math.sin(angle) * velocity - 40; // 稍微向上偏移
+
       particles.push({
         id: Date.now() + i,
         x: centerX,
         y: centerY,
+        targetX,
+        targetY,
         color: colors[Math.floor(Math.random() * colors.length)],
-        angle: (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.5,
-        velocity: 4 + Math.random() * 6,
+        rotation: Math.random() * 720 - 360,
       });
     }
 
@@ -264,11 +272,12 @@ export default function Contact({ onOpenQQ }: ContactProps) {
               className="confetti-particle"
               style={
                 {
-                  "--x": particle.x,
-                  "--y": particle.y,
+                  "--start-x": `${particle.x}px`,
+                  "--start-y": `${particle.y}px`,
+                  "--end-x": `${particle.targetX}px`,
+                  "--end-y": `${particle.targetY}px`,
                   "--color": particle.color,
-                  "--angle": `${particle.angle}rad`,
-                  "--velocity": particle.velocity,
+                  "--rotation": `${particle.rotation}deg`,
                 } as CSSProperties
               }
             />

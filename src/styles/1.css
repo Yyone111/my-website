@@ -11074,8 +11074,8 @@ a:focus-visible,
 
 .confetti-particle {
   position: absolute;
-  left: calc(var(--x) * 1px);
-  top: calc(var(--y) * 1px);
+  left: var(--start-x);
+  top: var(--start-y);
   width: 8px;
   height: 8px;
   background: var(--color);
@@ -11091,10 +11091,10 @@ a:focus-visible,
   }
   100% {
     transform: translate(
-        calc(cos(var(--angle)) * var(--velocity) * 40px),
-        calc(sin(var(--angle)) * var(--velocity) * 40px + 100px)
+        calc(var(--end-x) - var(--start-x)),
+        calc(var(--end-y) - var(--start-y) + 60px)
       )
-      rotate(720deg) scale(0);
+      rotate(var(--rotation)) scale(0);
     opacity: 0;
   }
 }
@@ -11111,5 +11111,246 @@ a:focus-visible,
   }
   50% {
     transform: scale(1.02);
+  }
+}
+
+/* ===== NowCard 翻牌时钟 ===== */
+
+.flip-clock {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.flip-digit {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-digit.is-flipping {
+  animation: flipDigit 0.3s ease-in-out;
+}
+
+@keyframes flipDigit {
+  0% {
+    transform: rotateX(0deg);
+  }
+  50% {
+    transform: rotateX(-90deg);
+    opacity: 0.5;
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.flip-digit-hour {
+  font-size: 2.4rem;
+  font-weight: 700;
+  min-width: 1.2em;
+  text-align: center;
+}
+
+.flip-digit-minute {
+  font-size: 2.4rem;
+  font-weight: 700;
+  min-width: 1.2em;
+  text-align: center;
+}
+
+.flip-digit-second {
+  font-size: 1.6rem;
+  font-weight: 600;
+  min-width: 1em;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.flip-clock-separator {
+  font-size: 2rem;
+  font-weight: 300;
+  opacity: 0.5;
+  margin: 0 2px;
+  animation: separatorPulse 1s ease-in-out infinite;
+}
+
+@keyframes separatorPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* NowCard 状态项入场动画 */
+.now-item {
+  animation: nowItemEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--item-delay, 0ms);
+}
+
+@keyframes nowItemEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===== ContributionGraph 数字滚动 ===== */
+
+.contrib-stat-value {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contrib-stat-value.is-animated {
+  animation: statValuePop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes statValuePop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ===== Filter Chip 增强动画 ===== */
+
+.filter-chip {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.filter-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--ripple-x, 50%) var(--ripple-y, 50%),
+    rgba(255, 255, 255, 0.3),
+    transparent 60%
+  );
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+.filter-chip:active::before {
+  opacity: 1;
+  transform: scale(2);
+  transition:
+    opacity 0s,
+    transform 0s;
+}
+
+.filter-chip.is-active {
+  animation: filterChipActivate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes filterChipActivate {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+  70% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.filter-chip-count {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-chip:hover .filter-chip-count {
+  transform: scale(1.1);
+}
+
+/* ===== 作品卡片点击涟漪 ===== */
+
+.project-card-interactive {
+  position: relative;
+  overflow: hidden;
+}
+
+.project-card-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.4),
+    rgba(255, 255, 255, 0.1) 40%,
+    transparent 70%
+  );
+  transform: scale(0);
+  animation: projectCardRipple 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes projectCardRipple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* ===== PageHeader 标题字符浮动入场 ===== */
+
+.page-head-title-char {
+  display: inline-block;
+  animation: titleCharFloat 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--ci) * 40ms);
+}
+
+@keyframes titleCharFloat {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotateX(-45deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+.page-head-title:hover .page-head-title-char {
+  animation: titleCharWave 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--ci) * 30ms);
+}
+
+@keyframes titleCharWave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
   }
 }

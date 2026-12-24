@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
+import useCountUp, { easings } from "../hooks/useCountUp";
 
 interface Phase {
   start: number;
@@ -166,7 +167,9 @@ export default function ContributionGraph() {
   const data = useMemo(() => generateYearData(), []);
   const [hovered, setHovered] = useState<HoveredCell | null>(null);
   const [revealedCols, setRevealedCols] = useState(0);
+  const [summaryVisible, setSummaryVisible] = useState(false);
   const containerRef = useRef<HTMLElement | null>(null);
+  const summaryRef = useRef<HTMLDivElement | null>(null);
 
   const handleCellHover = useCallback((cellData: HoveredCell) => {
     setHovered(cellData);
@@ -285,6 +288,52 @@ export default function ContributionGraph() {
     return labels;
   }, [weeks]);
 
+  // 汇总区域进入视口后启动数字滚动
+  useEffect(() => {
+    const el = summaryRef.current;
+    if (!el) return;
+
+    if (reduced) {
+      setSummaryVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSummaryVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  // 数字滚动动画
+  const totalContributionsAnim = useCountUp({
+    end: totalContributions,
+    duration: 1400,
+    enabled: summaryVisible,
+    easing: easings.easeOutExpo,
+  });
+
+  const activeDaysAnim = useCountUp({
+    end: activeDays,
+    duration: 1200,
+    enabled: summaryVisible,
+    easing: easings.easeOutExpo,
+  });
+
+  const maxStreakAnim = useCountUp({
+    end: maxStreak,
+    duration: 1000,
+    enabled: summaryVisible,
+    easing: easings.easeOutBack,
+  });
+
   return (
     <section
       className="contrib-graph reveal"
@@ -392,17 +441,29 @@ export default function ContributionGraph() {
       )}
 
       {/* 底部汇总 */}
-      <div className="contrib-summary">
+      <div className="contrib-summary" ref={summaryRef}>
         <div className="contrib-stat">
-          <strong>{totalContributions}</strong>
+          <strong
+            className={`contrib-stat-value ${summaryVisible ? "is-animated" : ""}`}
+          >
+            {totalContributionsAnim.displayValue}
+          </strong>
           <span>总贡献</span>
         </div>
         <div className="contrib-stat">
-          <strong>{activeDays}</strong>
+          <strong
+            className={`contrib-stat-value ${summaryVisible ? "is-animated" : ""}`}
+          >
+            {activeDaysAnim.displayValue}
+          </strong>
           <span>活跃天</span>
         </div>
         <div className="contrib-stat">
-          <strong>{maxStreak}</strong>
+          <strong
+            className={`contrib-stat-value ${summaryVisible ? "is-animated" : ""}`}
+          >
+            {maxStreakAnim.displayValue}
+          </strong>
           <span>最长连续</span>
         </div>
       </div>
