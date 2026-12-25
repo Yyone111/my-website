@@ -13,6 +13,10 @@ import Sidebar from "./components/Sidebar";
 import ScrollProgress from "./components/ScrollProgress";
 import useDevicePerformance from "./hooks/useDevicePerformance";
 import useFocusTrap from "./hooks/useFocusTrap";
+import {
+  pauseAllAnimations,
+  resumeAllAnimations,
+} from "./lib/animationScheduler";
 import { BRAND_TEXT, NAV_ITEMS } from "./data";
 import type { CSSProperties } from "react";
 
@@ -63,6 +67,23 @@ function App() {
   const [openDrop, setOpenDrop] = useState<string | null>(null);
   const perfTier = useDevicePerformance();
   const modalRef = useFocusTrap(isModalOpen);
+
+  // 把设备档位同步到 html，供 CSS 做低端设备降级（禁用 backdrop-filter 等）
+  useEffect(() => {
+    document.documentElement.dataset.perf = perfTier;
+    return () => {
+      delete document.documentElement.dataset.perf;
+    };
+  }, [perfTier]);
+
+  // 整屏转场遮罩覆盖期间暂停所有背景 Canvas 动画，转场结束恢复
+  useEffect(() => {
+    if (veilPhase === "idle") {
+      resumeAllAnimations();
+    } else {
+      pauseAllAnimations();
+    }
+  }, [veilPhase]);
 
   /* ===== 路由与整屏转场 ===== */
   const navigate = useCallback(

@@ -9,6 +9,8 @@ import useVisibility from "../hooks/useVisibility";
  * - 使用 Canvas 径向渐变 + 正弦运动
  * - 极低性能开销（只画 3 个渐变圆）
  * - 尊重 prefers-reduced-motion（静态一帧）
+ * - 性能优化：每个光斑的径向渐变预渲染为离屏 sprite，每帧 drawImage 替代 createRadialGradient
+ * - 背景类动画限制在 30fps + DPR 上限 1.5
  */
 
 interface AuroraBlob {
@@ -55,45 +57,82 @@ const BLOBS: AuroraBlob[] = [
   },
 ];
 
+const SPRITE_SIZE = 256;
+
+// 每个光斑的离屏渐变 sprite（惰性创建，避免每帧创建渐变对象）
+let blobSprites: HTMLCanvasElement[] | null = null;
+
+function buildBlobSprites(): HTMLCanvasElement[] {
+  if (blobSprites) return blobSprites;
+  blobSprites = BLOBS.map((blob) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = SPRITE_SIZE;
+    canvas.height = SPRITE_SIZE;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const half = SPRITE_SIZE / 2;
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(
+        0,
+        `hsla(${blob.hue}, ${blob.sat}%, ${blob.light}%, 0.12)`,
+      );
+      grad.addColorStop(
+        0.5,
+        `hsla(${blob.hue}, ${blob.sat}%, ${blob.light}%, 0.05)`,
+      );
+      grad.addColorStop(
+        1,
+        `hsla(${blob.hue}, ${blob.sat}%, ${blob.light}%, 0)`,
+      );
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+    }
+    return canvas;
+  });
+  return blobSprites;
+}
+
 export default function AuroraBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const reduced = usePrefersReducedMotion();
   const visible = useVisibility();
 
   const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    (
+      ctx: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+      time: number,
+    ) => {
       ctx.clearRect(0, 0, w, h);
-      const t = performance.now();
+      const sprites = buildBlobSprites();
+      const minSide = Math.min(w, h);
 
-      for (const blob of BLOBS) {
-        const cx = w * (0.3 + 0.4 * Math.sin(t * blob.speedX + blob.phaseX));
-        const cy = h * (0.3 + 0.4 * Math.sin(t * blob.speedY + blob.phaseY));
-        const radius = Math.min(w, h) * blob.r;
+      for (let i = 0; i < BLOBS.length; i += 1) {
+        const blob = BLOBS[i];
+        const cx = w * (0.3 + 0.4 * Math.sin(time * blob.speedX + blob.phaseX));
+        const cy = h * (0.3 + 0.4 * Math.sin(time * blob.speedY + blob.phaseY));
+        const radius = minSide * blob.r;
 
-        const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        gradient.addColorStop(
-          0,
-          `hsla(${blob.hue}, ${blob.sat}%, ${blob.light}%, 0.12)`,
+        ctx.drawImage(
+          sprites[i],
+          cx - radius,
+          cy - radius,
+          radius * 2,
+          radius * 2,
         );
-        gradient.addColorStop(
-          0.5,
-          `hsla(${blob.hue}, ${blob.sat}%, ${blob.light}%, 0.05)`,
-        );
-        gradient.addColorStop(
-          1,
-          `hsla(${blob.hue}, ${blob.sat}%, ${blob.light}%, 0)`,
-        );
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = gradient;
-        ctx.fill();
       }
     },
     [],
   );
 
-  useCanvasAnimation(canvasRef, draw, { reduced, visible });
+  // 背景类动画：30fps + DPR 1.5
+  useCanvasAnimation(canvasRef, draw, {
+    reduced,
+    visible,
+    fps: 30,
+    maxDpr: 1.5,
+  });
 
   return (
     <canvas ref={canvasRef} className="aurora-canvas" aria-hidden="true" />

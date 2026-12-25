@@ -5056,7 +5056,7 @@ body.dark-mode,
   from {
     opacity: 0;
     transform: translateY(0.45em) rotateX(-55deg) scale(0.9);
-    filter: blur(6px);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
@@ -11353,4 +11353,38 @@ a:focus-visible,
   50% {
     transform: translateY(-4px);
   }
+}
+
+/* ===== 低端设备性能降级（由 App 写入 html[data-perf="low"]） ===== */
+
+/* 低端设备禁用 backdrop-filter（GPU 合成成本极高），改用更实的半透明底色补偿 */
+html[data-perf="low"] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-perf="low"] .yy-left .profile-card,
+html[data-perf="low"] .now-card,
+html[data-perf="low"] .contact-mail-card,
+html[data-perf="low"] .contact-side-card,
+html[data-perf="low"] .contact-strip,
+html[data-perf="low"] .project-card-body,
+html[data-perf="low"] .site-top-line,
+html[data-perf="low"] .icomat-nav-drop-panel {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+/* 低端设备关闭高开销的持续位移动画，保留静态形态 */
+html[data-perf="low"] .scroll-marquee-track {
+  animation: none;
+}
+
+html[data-perf="low"] .gradient-border-bg {
+  animation: none;
+}
+
+/* 低端设备停用光晕类装饰的动画 */
+html[data-perf="low"] .availability-dot-ping {
+  animation: none;
+  opacity: 0;
 }

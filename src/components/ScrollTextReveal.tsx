@@ -43,10 +43,11 @@ export default function ScrollTextReveal({
         const t = reduced
           ? 1
           : Math.max(0, Math.min(1, (progress - lineStart) / (lineEnd - lineStart + 0.15)));
-        const blur = reduced ? 0 : (1 - t) * 6;
+        const blur = reduced ? 0 : (1 - t) * 4;
         const yOff = reduced ? 0 : (1 - t) * 16;
         lineEl.style.opacity = t.toFixed(3);
-        lineEl.style.filter = `blur(${blur.toFixed(1)}px)`;
+        // blur 极小时直接置 none，避免为几乎不可见的模糊强制创建合成层
+        lineEl.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none";
         lineEl.style.transform = `translateY(${yOff.toFixed(1)}px)`;
       });
     },

@@ -9,6 +9,8 @@ import useCanvasAnimation from "../hooks/useCanvasAnimation";
  * - 雪花自上而下缓慢飘落，带左右摇摆与自转，随深度有近大远小
  * - 颜色浅而柔，不会喧宾夺主；pointer-events 交由 CSS 置 none
  * - 页面不可见时自动暂停动画，节省 CPU
+ * - 性能优化：每片雪花的全部枝臂合并为一次 stroke（大雪花从 30 次降到 1 次）
+ * - 背景类动画限制在 30fps + DPR 上限 1.5
  */
 
 interface SnowfallProps {
@@ -67,7 +69,7 @@ export default function Snowfall({ className = "" }: SnowfallProps) {
       ctx: CanvasRenderingContext2D,
       width: number,
       height: number,
-      time: number,
+      _time: number,
     ) => {
       ctx.clearRect(0, 0, width, height);
 
@@ -102,7 +104,13 @@ export default function Snowfall({ className = "" }: SnowfallProps) {
     [makeFlake],
   );
 
-  useCanvasAnimation(canvasRef, draw, { reduced, visible });
+  // 背景类动画：30fps + DPR 1.5
+  useCanvasAnimation(canvasRef, draw, {
+    reduced,
+    visible,
+    fps: 30,
+    maxDpr: 1.5,
+  });
 
   return (
     <canvas
@@ -114,6 +122,7 @@ export default function Snowfall({ className = "" }: SnowfallProps) {
 }
 
 // 画一片六角树枝状雪花
+// 优化：所有枝臂线段合并到同一个 path 中，只用一次 stroke
 function drawSnowflake(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -127,7 +136,7 @@ function drawSnowflake(
   ctx.rotate(rot);
   ctx.globalAlpha = alpha;
 
-  // 淡蓝柔背景
+  // 淡蓝柔背景光晕
   ctx.fillStyle = "rgba(130, 175, 235, 0.5)";
   ctx.beginPath();
   ctx.arc(0, 0, size * 1.35, 0, Math.PI * 2);
@@ -137,50 +146,46 @@ function drawSnowflake(
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
+  const isSmall = size < 2.7;
+  ctx.lineWidth = isSmall ? size * 0.42 : size * 0.3;
+  ctx.beginPath();
+
+  if (isSmall) {
+    // 小雪花：简化六角星，全部 6 条臂合并到同一 path
+    for (let k = 0; k < 6; k += 1) {
+      const a = (k * Math.PI) / 3;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
+    }
+  } else {
+    // 中大雪花：六臂 + 侧向分叉，全部线段合并到同一 path
+    for (let k = 0; k < 6; k += 1) {
+      const a = (k * Math.PI) / 3;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
+
+      const branches = [0.42, 0.68];
+      for (let t = 0; t < branches.length; t += 1) {
+        const along = branches[t];
+        const px = Math.cos(a) * size * along;
+        const py = Math.sin(a) * size * along;
+        const len = size * 0.34 * (1 - along + 0.35);
+        for (const off of [a + 0.42, a - 0.42]) {
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + Math.cos(off) * len, py + Math.sin(off) * len);
+        }
+      }
+    }
+  }
+
+  // 一次 stroke 画完所有枝臂
+  ctx.stroke();
+
   // 中心圆点
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2);
   ctx.fill();
 
-  // 小雪花：简化为六角星
-  if (size < 2.7) {
-    ctx.lineWidth = size * 0.42;
-    for (let k = 0; k < 6; k += 1) {
-      const a = (k * Math.PI) / 3;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
-      ctx.stroke();
-    }
-    ctx.restore();
-    return;
-  }
-
-  // 中大雪花：六臂 + 侧向分叉
-  ctx.lineWidth = size * 0.3;
-  for (let k = 0; k < 6; k += 1) {
-    const a = (k * Math.PI) / 3;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
-    ctx.stroke();
-
-    const branches = [0.42, 0.68];
-    for (let t = 0; t < branches.length; t += 1) {
-      const along = branches[t];
-      const px = Math.cos(a) * size * along;
-      const py = Math.sin(a) * size * along;
-      const len = size * 0.34 * (1 - along + 0.35);
-      const offA = a + 0.42;
-      const offB = a - 0.42;
-      for (const off of [offA, offB]) {
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + Math.cos(off) * len, py + Math.sin(off) * len);
-        ctx.stroke();
-      }
-    }
-  }
   ctx.restore();
 }

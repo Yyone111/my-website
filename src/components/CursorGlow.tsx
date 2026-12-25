@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import useCanvasAnimation from "../hooks/useCanvasAnimation";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 import useVisibility from "../hooks/useVisibility";
+import { subscribePointer } from "../lib/pointerTracker";
 
 /**
  * 光标追踪光晕 + 拖尾粒子
@@ -9,6 +10,8 @@ import useVisibility from "../hooks/useVisibility";
  * - 移动时产生拖尾粒子，粒子带颜色渐变 + 淡出 + 缩小
  * - 点击时产生爆发粒子环
  * - 尊重 prefers-reduced-motion
+ * - 性能优化：光晕渐变预渲染为离屏 sprite，每帧 drawImage 替代 createRadialGradient
+ * - 使用全局共享指针追踪器，不再单独挂 pointermove
  */
 
 interface GlowParticle {
@@ -30,6 +33,55 @@ interface MouseState {
 
 const TRAIL_MAX = 18;
 const BURST_COUNT = 8;
+const GLOW_RADIUS = 120;
+const CORE_RADIUS = 18;
+
+// 离屏预渲染的光晕 sprite（惰性创建，避免每帧创建渐变对象）
+let glowSprite: HTMLCanvasElement | null = null;
+let coreSprite: HTMLCanvasElement | null = null;
+
+function buildSprites() {
+  if (glowSprite && coreSprite) return;
+
+  glowSprite = document.createElement("canvas");
+  glowSprite.width = GLOW_RADIUS * 2;
+  glowSprite.height = GLOW_RADIUS * 2;
+  const gctx = glowSprite.getContext("2d");
+  if (gctx) {
+    const grad = gctx.createRadialGradient(
+      GLOW_RADIUS,
+      GLOW_RADIUS,
+      0,
+      GLOW_RADIUS,
+      GLOW_RADIUS,
+      GLOW_RADIUS,
+    );
+    grad.addColorStop(0, "hsla(230, 80%, 70%, 0.12)");
+    grad.addColorStop(0.3, "hsla(260, 70%, 65%, 0.06)");
+    grad.addColorStop(1, "hsla(260, 70%, 65%, 0)");
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, GLOW_RADIUS * 2, GLOW_RADIUS * 2);
+  }
+
+  coreSprite = document.createElement("canvas");
+  coreSprite.width = CORE_RADIUS * 2;
+  coreSprite.height = CORE_RADIUS * 2;
+  const cctx = coreSprite.getContext("2d");
+  if (cctx) {
+    const grad = cctx.createRadialGradient(
+      CORE_RADIUS,
+      CORE_RADIUS,
+      0,
+      CORE_RADIUS,
+      CORE_RADIUS,
+      CORE_RADIUS,
+    );
+    grad.addColorStop(0, "hsla(220, 90%, 85%, 0.25)");
+    grad.addColorStop(1, "hsla(220, 90%, 85%, 0)");
+    cctx.fillStyle = grad;
+    cctx.fillRect(0, 0, CORE_RADIUS * 2, CORE_RADIUS * 2);
+  }
+}
 
 function makeTrail(x: number, y: number): GlowParticle {
   return {
@@ -65,6 +117,7 @@ export default function CursorGlow() {
   const visible = useVisibility();
   const mouseRef = useRef<MouseState>({ x: -200, y: -200, active: false });
   const trailRef = useRef<GlowParticle[]>([]);
+  const lastTrailTimeRef = useRef(0);
 
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number) => {
@@ -73,7 +126,7 @@ export default function CursorGlow() {
       const trail = trailRef.current;
 
       // 更新粒子
-      for (let i = trail.length - 1; i >= 0; i--) {
+      for (let i = trail.length - 1; i >= 0; i -= 1) {
         const p = trail[i];
         p.x += p.vx;
         p.y += p.vy;
@@ -90,77 +143,68 @@ export default function CursorGlow() {
         const size = p.size * p.life;
         ctx.beginPath();
         ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 80%, 70%, ${alpha})`;
+        ctx.fillStyle = `hsla(${p.hue}, 80%, 70%, ${alpha.toFixed(3)})`;
         ctx.fill();
       }
 
-      // 绘制光标光晕
+      // 绘制光标光晕（drawImage 离屏 sprite）
       if (active) {
-        const glowRadius = 120;
-        const gradient = ctx.createRadialGradient(x, y, 0, x, y, glowRadius);
-        gradient.addColorStop(0, "hsla(230, 80%, 70%, 0.12)");
-        gradient.addColorStop(0.3, "hsla(260, 70%, 65%, 0.06)");
-        gradient.addColorStop(1, "hsla(260, 70%, 65%, 0)");
-        ctx.beginPath();
-        ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
-        ctx.fillStyle = gradient;
-        ctx.fill();
-
-        // 内核亮点
-        const core = ctx.createRadialGradient(x, y, 0, x, y, 18);
-        core.addColorStop(0, "hsla(220, 90%, 85%, 0.25)");
-        core.addColorStop(1, "hsla(220, 90%, 85%, 0)");
-        ctx.beginPath();
-        ctx.arc(x, y, 18, 0, Math.PI * 2);
-        ctx.fillStyle = core;
-        ctx.fill();
+        buildSprites();
+        if (glowSprite) {
+          ctx.drawImage(glowSprite, x - GLOW_RADIUS, y - GLOW_RADIUS);
+        }
+        if (coreSprite) {
+          ctx.drawImage(coreSprite, x - CORE_RADIUS, y - CORE_RADIUS);
+        }
       }
     },
     [],
   );
 
-  useCanvasAnimation(canvasRef, draw, { reduced, visible });
+  // 光标跟随需流畅，保持 60fps；光晕内容柔和，DPR 1.5 足够
+  useCanvasAnimation(canvasRef, draw, {
+    reduced,
+    visible,
+    fps: 60,
+    maxDpr: 1.5,
+  });
 
-  // 鼠标追踪 + 拖尾生成
+  // 鼠标追踪 + 拖尾生成（共享指针追踪）
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) return undefined;
 
-    let lastTrailTime = 0;
-    const onMove = (e: PointerEvent) => {
-      mouseRef.current.x = e.clientX;
-      mouseRef.current.y = e.clientY;
+    const unsubscribePointer = subscribePointer((state) => {
+      if (!state.active) {
+        mouseRef.current.active = false;
+        return;
+      }
+      mouseRef.current.x = state.x;
+      mouseRef.current.y = state.y;
       mouseRef.current.active = true;
 
       const now = performance.now();
-      if (now - lastTrailTime > 40) {
-        lastTrailTime = now;
+      if (now - lastTrailTimeRef.current > 40) {
+        lastTrailTimeRef.current = now;
         const trail = trailRef.current;
-        trail.push(makeTrail(e.clientX, e.clientY));
+        trail.push(makeTrail(state.x, state.y));
         if (trail.length > TRAIL_MAX) trail.shift();
       }
-    };
+    });
 
     const onClick = (e: MouseEvent) => {
       const trail = trailRef.current;
-      for (let i = 0; i < BURST_COUNT; i++) {
+      for (let i = 0; i < BURST_COUNT; i += 1) {
         trail.push(makeBurst(e.clientX, e.clientY));
       }
       // 限制总量
       while (trail.length > TRAIL_MAX + BURST_COUNT) trail.shift();
     };
 
-    const onLeave = () => {
-      mouseRef.current.active = false;
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("click", onClick);
-    document.documentElement.addEventListener("mouseleave", onLeave);
 
     return () => {
-      window.removeEventListener("pointermove", onMove);
+      unsubscribePointer();
       window.removeEventListener("click", onClick);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
     };
   }, [reduced]);
 
