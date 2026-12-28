@@ -10,6 +10,7 @@ import MouseParallax from "../components/MouseParallax";
 import ScrollMarquee from "../components/ScrollMarquee";
 import GradientBorder from "../components/GradientBorder";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
+import { subscribePointer } from "../lib/pointerTracker";
 import { HERO_SLOGANS, STATS } from "../data";
 
 const MARQUEE_ITEMS = [
@@ -83,13 +84,61 @@ function CountUp({ value, reduced }: CountUpProps) {
   );
 }
 
+/**
+ * 打字机副标题
+ * 独立组件：打字状态局限在此处，避免每 110ms 触发整页（含贡献图）重渲染
+ */
+function HeroSubtitle() {
+  const [typedText, setTypedText] = useState("");
+  const [sloganIndex, setSloganIndex] = useState(0);
+  const reduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const current = HERO_SLOGANS[sloganIndex];
+
+    if (reduced) {
+      setTypedText(current.text);
+      const timer = setTimeout(
+        () => setSloganIndex((i) => (i + 1) % HERO_SLOGANS.length),
+        4200,
+      );
+      return () => clearTimeout(timer);
+    }
+
+    setTypedText("");
+    let charIndex = 0;
+    let holdTimer: ReturnType<typeof setTimeout> | null = null;
+    const typeTimer = setInterval(() => {
+      charIndex += 1;
+      setTypedText(current.text.slice(0, charIndex));
+      if (charIndex >= current.text.length) {
+        clearInterval(typeTimer);
+        holdTimer = setTimeout(
+          () => setSloganIndex((i) => (i + 1) % HERO_SLOGANS.length),
+          2400,
+        );
+      }
+    }, 110);
+
+    return () => {
+      clearInterval(typeTimer);
+      if (holdTimer) clearTimeout(holdTimer);
+    };
+  }, [sloganIndex, reduced]);
+
+  return (
+    <p className="hero-landing-subtitle typewriter-line" data-depth="0.2">
+      <span className={HERO_SLOGANS[sloganIndex].accent}>{typedText}</span>
+      <span className="typewriter-caret" aria-hidden="true" />
+    </p>
+  );
+}
+
 interface HomeProps {
   onNavigate: (key: string) => void;
 }
 
 export default function Home({ onNavigate }: HomeProps) {
-  const [typedText, setTypedText] = useState("");
-  const [sloganIndex, setSloganIndex] = useState(0);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
 
   const reduced = usePrefersReducedMotion();
@@ -104,6 +153,17 @@ export default function Home({ onNavigate }: HomeProps) {
     let targetY = 0;
     let curX = 0;
     let curY = 0;
+
+    // 缓存元素 rect，避免每次 pointermove 都触发布局读取
+    let rect = el.getBoundingClientRect();
+    let rectRaf = 0;
+    const refreshRect = () => {
+      if (rectRaf) return;
+      rectRaf = requestAnimationFrame(() => {
+        rectRaf = 0;
+        rect = el.getBoundingClientRect();
+      });
+    };
 
     const loop = () => {
       curX += (targetX - curX) * 0.06;
@@ -122,66 +182,34 @@ export default function Home({ onNavigate }: HomeProps) {
       if (!raf) raf = requestAnimationFrame(loop);
     };
 
-    const onMove = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
+    // 使用全局共享指针追踪，不再单独挂 pointermove
+    const unsubscribe = subscribePointer((state) => {
+      if (!state.active) {
+        targetX = 0;
+        targetY = 0;
+        wake();
+        return;
+      }
       const halfW = Math.max(1, window.innerWidth / 2);
       const halfH = Math.max(1, window.innerHeight / 2);
-      const dx = (event.clientX - (rect.left + rect.width / 2)) / halfW;
-      const dy = (event.clientY - (rect.top + rect.height / 2)) / halfH;
+      const dx = (state.x - (rect.left + rect.width / 2)) / halfW;
+      const dy = (state.y - (rect.top + rect.height / 2)) / halfH;
       targetY = Math.max(-1, Math.min(1, dx)) * 4.5;
       targetX = Math.max(-1, Math.min(1, dy)) * -3.5;
       wake();
-    };
+    });
 
-    const onLeave = () => {
-      targetX = 0;
-      targetY = 0;
-      wake();
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onLeave);
+    window.addEventListener("scroll", refreshRect, { passive: true });
+    window.addEventListener("resize", refreshRect, { passive: true });
 
     return () => {
-      window.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
+      unsubscribe();
+      window.removeEventListener("scroll", refreshRect);
+      window.removeEventListener("resize", refreshRect);
+      cancelAnimationFrame(rectRaf);
       cancelAnimationFrame(raf);
     };
-  }, []);
-
-  // 打字机副标题：克制轮换，尊重 prefers-reduced-motion
-  useEffect(() => {
-    const current = HERO_SLOGANS[sloganIndex];
-
-    if (reduced) {
-      setTypedText(current.text);
-      const timer = setTimeout(
-        () => setSloganIndex((i) => (i + 1) % HERO_SLOGANS.length),
-        4200,
-      );
-      return () => clearTimeout(timer);
-    }
-
-    setTypedText("");
-    let charIndex = 0;
-    let holdTimer = null;
-    const typeTimer = setInterval(() => {
-      charIndex += 1;
-      setTypedText(current.text.slice(0, charIndex));
-      if (charIndex >= current.text.length) {
-        clearInterval(typeTimer);
-        holdTimer = setTimeout(
-          () => setSloganIndex((i) => (i + 1) % HERO_SLOGANS.length),
-          2400,
-        );
-      }
-    }, 110);
-
-    return () => {
-      clearInterval(typeTimer);
-      if (holdTimer) clearTimeout(holdTimer);
-    };
-  }, [sloganIndex, reduced]);
+  }, [reduced]);
 
   return (
     <div className="page-shell">
@@ -223,12 +251,7 @@ export default function Home({ onNavigate }: HomeProps) {
               y
             </span>
           </h1>
-          <p className="hero-landing-subtitle typewriter-line" data-depth="0.2">
-            <span className={HERO_SLOGANS[sloganIndex].accent}>
-              {typedText}
-            </span>
-            <span className="typewriter-caret" aria-hidden="true" />
-          </p>
+          <HeroSubtitle />
           <div className="hero-actions" data-depth="0.4">
             <MagneticButton
               className="hero-btn"

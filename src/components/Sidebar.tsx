@@ -1,10 +1,6 @@
+import { memo } from "react";
 import UiIcon from "./UiIcon";
-import {
-  CONTACT_ITEMS,
-  PROFILE_HIGHLIGHTS,
-  STACK_FOCUS,
-  TAGS,
-} from "../data";
+import { CONTACT_ITEMS, PROFILE_HIGHLIGHTS, STACK_FOCUS, TAGS } from "../data";
 
 interface SidebarProps {
   onOpenQQ: () => void;
@@ -17,7 +13,7 @@ interface ContactItem {
   href?: string;
 }
 
-export default function Sidebar({ onOpenQQ }: SidebarProps) {
+export default memo(function Sidebar({ onOpenQQ }: SidebarProps) {
   return (
     <aside className="yy-left">
       <div className="profile-card">
@@ -37,11 +33,7 @@ export default function Sidebar({ onOpenQQ }: SidebarProps) {
         </div>
 
         <div className="info-item">
-          <a
-            href="https://cn.gullmap.com/is"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://cn.gullmap.com/is" target="_blank" rel="noreferrer">
             <span className="info-icon">
               <UiIcon name="pin" />
             </span>
@@ -159,4 +151,4 @@ export default function Sidebar({ onOpenQQ }: SidebarProps) {
       </div>
     </aside>
   );
-}
+});

@@ -54,21 +54,38 @@ export default function Projects() {
     const grid = gridRef.current;
     if (!grid) return;
 
+    let rafId = 0;
+    let lastEvent: PointerEvent | null = null;
+
+    // rAF 节流：同一帧内只处理最后一次指针事件，避免高频读取布局
     const handlePointerMove = (e: PointerEvent) => {
-      const card = (e.target as HTMLElement).closest(".project-card-interactive");
-      if (!card) return;
+      lastEvent = e;
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const ev = lastEvent;
+        lastEvent = null;
+        if (!ev) return;
 
-      const rect = card.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
+        const card = (ev.target as HTMLElement).closest(
+          ".project-card-interactive",
+        );
+        if (!card) return;
 
-      (card as HTMLElement).style.setProperty("--cursor-x", `${x}%`);
-      (card as HTMLElement).style.setProperty("--cursor-y", `${y}%`);
+        const rect = card.getBoundingClientRect();
+        const x = ((ev.clientX - rect.left) / rect.width) * 100;
+        const y = ((ev.clientY - rect.top) / rect.height) * 100;
+
+        (card as HTMLElement).style.setProperty("--cursor-x", `${x}%`);
+        (card as HTMLElement).style.setProperty("--cursor-y", `${y}%`);
+      });
     };
 
     // 点击涟漪效果
     const handleClick = (e: MouseEvent) => {
-      const card = (e.target as HTMLElement).closest(".project-card-interactive");
+      const card = (e.target as HTMLElement).closest(
+        ".project-card-interactive",
+      );
       if (!card) return;
 
       const rect = card.getBoundingClientRect();
@@ -92,6 +109,7 @@ export default function Projects() {
     grid.addEventListener("pointermove", handlePointerMove, { passive: true });
     grid.addEventListener("click", handleClick);
     return () => {
+      cancelAnimationFrame(rafId);
       grid.removeEventListener("pointermove", handlePointerMove);
       grid.removeEventListener("click", handleClick);
     };

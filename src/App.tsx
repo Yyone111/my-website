@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -157,7 +158,10 @@ function App() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const renderPage = () => {
+  const openQQ = useCallback(() => setIsModalOpen(true), []);
+
+  // 缓存页面元素：导航 hover（setOpenDrop）等 App 内部状态变化不再重渲染整页
+  const pageElement = useMemo(() => {
     switch (route) {
       case "projects":
         return <Projects />;
@@ -170,11 +174,11 @@ function App() {
       case "travel-admin":
         return <TravelAdmin onNavigate={navigate} />;
       case "contact":
-        return <Contact onOpenQQ={() => setIsModalOpen(true)} />;
+        return <Contact onOpenQQ={openQQ} />;
       default:
         return <Home onNavigate={navigate} />;
     }
-  };
+  }, [route, navigate, openQQ]);
 
   return (
     <>
@@ -360,11 +364,11 @@ function App() {
       )}
 
       <div className="yy-main" ref={rootRef}>
-        <Sidebar onOpenQQ={() => setIsModalOpen(true)} />
+        <Sidebar onOpenQQ={openQQ} />
 
         <section className="yy-right">
           <div className="yy-content page-stage">
-            <Suspense fallback={<Skeleton />}>{renderPage()}</Suspense>
+            <Suspense fallback={<Skeleton />}>{pageElement}</Suspense>
           </div>
         </section>
       </div>

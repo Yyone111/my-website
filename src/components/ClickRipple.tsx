@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
@@ -41,7 +41,7 @@ const makeSparks = (): Spark[] =>
     };
   });
 
-export default function ClickRipple() {
+export default memo(function ClickRipple() {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const seqRef = useRef(0);
   const reduced = usePrefersReducedMotion();
@@ -102,4 +102,4 @@ export default function ClickRipple() {
       ))}
     </div>
   );
-}
+});

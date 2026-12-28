@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface UseCountUpOptions {
   /** 目标数值 */
@@ -54,8 +54,6 @@ export default function useCountUp({
 }: UseCountUpOptions): UseCountUpResult {
   const [value, setValue] = useState(start);
   const [isComplete, setIsComplete] = useState(false);
-  const rafRef = useRef<number>(0);
-  const startTimeRef = useRef<number>(0);
 
   const defaultFormatter = useCallback((v: number) => {
     return Math.round(v).toLocaleString();

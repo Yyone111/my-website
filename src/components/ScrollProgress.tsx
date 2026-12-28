@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 
 /**
  * 顶部滚动进度条
  * - 固定在视口顶部，高度 3px
- * - 使用 requestAnimationFrame 实现丝滑更新
+ * - 使用 requestAnimationFrame + transform: scaleX 实现丝滑更新（合成层，不触发重排）
  * - 带渐变色 + 发光效果
  */
-export default function ScrollProgress() {
+export default memo(function ScrollProgress() {
   const barRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef(0);
   const targetRef = useRef(0);
@@ -15,16 +15,22 @@ export default function ScrollProgress() {
   useEffect(() => {
     const bar = barRef.current;
 
+    const applyScale = () => {
+      if (bar) {
+        bar.style.transform = `scaleX(${(currentRef.current / 100).toFixed(4)})`;
+      }
+    };
+
     const tick = () => {
       // 线性插值，平滑过渡；收敛后停止 rAF，避免常驻 60fps 空转
       const diff = targetRef.current - currentRef.current;
       if (Math.abs(diff) > 0.01) {
         currentRef.current += diff * 0.15;
-        if (bar) bar.style.width = `${currentRef.current}%`;
+        applyScale();
         rafRef.current = requestAnimationFrame(tick);
       } else {
         currentRef.current = targetRef.current;
-        if (bar) bar.style.width = `${currentRef.current}%`;
+        applyScale();
         rafRef.current = 0;
       }
     };
@@ -43,7 +49,7 @@ export default function ScrollProgress() {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     currentRef.current = targetRef.current;
-    if (bar) bar.style.width = `${currentRef.current}%`;
+    applyScale();
 
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -54,7 +60,11 @@ export default function ScrollProgress() {
 
   return (
     <div className="scroll-progress" aria-hidden="true">
-      <div ref={barRef} className="scroll-progress-bar" style={{ width: "0%" }} />
+      <div
+        ref={barRef}
+        className="scroll-progress-bar"
+        style={{ transform: "scaleX(0)" }}
+      />
     </div>
   );
-}
+});

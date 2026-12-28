@@ -1,7 +1,8 @@
+import { memo } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import useChatWidget from "../hooks/useChatWidget";
 
-export default function ChatWidget() {
+export default memo(function ChatWidget() {
   const {
     isChatOpen,
     setIsChatOpen,
@@ -102,4 +103,4 @@ export default function ChatWidget() {
       </button>
     </div>
   );
-}
+});
