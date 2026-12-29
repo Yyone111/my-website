@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { NOW_STATUS } from "../data";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
 
@@ -14,7 +14,13 @@ function pad(n: number): string {
  * - 数字变化时触发翻牌动画
  * - 使用 CSS 3D transform 实现翻转效果
  */
-function FlipDigit({ value, className = "" }: { value: string; className?: string }) {
+const FlipDigit = memo(function FlipDigit({
+  value,
+  className = "",
+}: {
+  value: string;
+  className?: string;
+}) {
   const [displayValue, setDisplayValue] = useState(value);
   const [isFlipping, setIsFlipping] = useState(false);
   const prevValueRef = useRef(value);
@@ -39,18 +45,28 @@ function FlipDigit({ value, className = "" }: { value: string; className?: strin
   }, [value, reduced]);
 
   return (
-    <span className={`flip-digit ${isFlipping ? "is-flipping" : ""} ${className}`}>
+    <span
+      className={`flip-digit ${isFlipping ? "is-flipping" : ""} ${className}`}
+    >
       {displayValue}
     </span>
   );
-}
+});
 
 /**
  * 翻牌时钟组件
  * - 显示时:分:秒
  * - 秒数变化时触发翻牌动画
  */
-function FlipClock({ hours, minutes, seconds }: { hours: string; minutes: string; seconds: string }) {
+function FlipClock({
+  hours,
+  minutes,
+  seconds,
+}: {
+  hours: string;
+  minutes: string;
+  seconds: string;
+}) {
   return (
     <span className="flip-clock" aria-label="当前时间">
       <FlipDigit value={hours[0]} className="flip-digit-hour" />

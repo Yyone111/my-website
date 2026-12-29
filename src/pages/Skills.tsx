@@ -1,42 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
 import TextScramble from "../components/TextScramble";
-import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion";
+import useCountUp from "../hooks/useCountUp";
 import { SKILL_GROUPS, STACK_FOCUS } from "../data";
 
 // 与作品页封面同一组色调，保持页面间视觉语言一致
 const GROUP_TONES = ["#3f6cac", "#2f8f6b", "#9a6a2f"];
 
-function useCountUp(target: number, duration = 900): number {
-  const [value, setValue] = useState(0);
-  const reduced = usePrefersReducedMotion();
-  useEffect(() => {
-    if (reduced) {
-      setValue(target);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setValue(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration, reduced]);
-  return value;
-}
-
 interface CountUpLevelProps {
   value: number;
 }
 
+/**
+ * 技能等级数字滚动
+ * 进入视口后才开始滚动，避免首屏之外的卡片提前播完看不到
+ */
 function CountUpLevel({ value }: CountUpLevelProps) {
-  return <>{useCountUp(value)}</>;
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setInView(true);
+        observer.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const { displayValue } = useCountUp({
+    end: value,
+    duration: 900,
+    enabled: inView,
+  });
+
+  return <span ref={ref}>{displayValue}</span>;
 }
 
 export default function Skills() {

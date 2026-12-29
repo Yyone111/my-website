@@ -158,7 +158,6 @@ export default function Projects() {
             style={
               {
                 "--i": index,
-                "--enter-delay": `${index * 60}ms`,
               } as CSSProperties
             }
           >

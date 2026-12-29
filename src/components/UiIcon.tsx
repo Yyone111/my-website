@@ -32,6 +32,19 @@ const PATHS: Record<string, ReactNode> = {
   minus: <path d="M5 12h14" />,
   reset: <path d="M4 10a8 8 0 1114 4M4 5v5h5" />,
   refresh: <path d="M20 12a8 8 0 10-3 6.2M20 5v5h-5" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </>
+  ),
 };
 
 interface UiIconProps {

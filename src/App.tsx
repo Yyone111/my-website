@@ -12,8 +12,11 @@ import ChatWidget from "./components/ChatWidget";
 import ClickRipple from "./components/ClickRipple";
 import Sidebar from "./components/Sidebar";
 import ScrollProgress from "./components/ScrollProgress";
+import CommandPalette from "./components/CommandPalette";
+import UiIcon from "./components/UiIcon";
 import useDevicePerformance from "./hooks/useDevicePerformance";
 import useFocusTrap from "./hooks/useFocusTrap";
+import useTheme from "./hooks/useTheme";
 import {
   pauseAllAnimations,
   resumeAllAnimations,
@@ -66,8 +69,10 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const perfTier = useDevicePerformance();
   const modalRef = useFocusTrap(isModalOpen);
+  const { theme, toggleTheme } = useTheme();
 
   // 把设备档位同步到 html，供 CSS 做低端设备降级（禁用 backdrop-filter 等）
   useEffect(() => {
@@ -159,6 +164,8 @@ function App() {
   }, []);
 
   const openQQ = useCallback(() => setIsModalOpen(true), []);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
 
   // 缓存页面元素：导航 hover（setOpenDrop）等 App 内部状态变化不再重渲染整页
   const pageElement = useMemo(() => {
@@ -195,6 +202,29 @@ function App() {
               </span>
             ))}
           </span>
+          <div className="site-top-actions">
+            <button
+              type="button"
+              className="site-top-icon-btn"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "切换到亮色主题" : "切换到暗色主题"
+              }
+              title={theme === "dark" ? "亮色主题" : "暗色主题"}
+            >
+              <UiIcon name={theme === "dark" ? "sun" : "moon"} />
+            </button>
+            <button
+              type="button"
+              className="site-top-icon-btn site-top-cmd-btn"
+              onClick={openPalette}
+              aria-label="打开命令面板"
+              title="命令面板 (Ctrl/⌘ + K)"
+            >
+              <UiIcon name="search" />
+              <span className="site-top-cmd-hint">⌘K</span>
+            </button>
+          </div>
         </div>
         <nav
           className={`icomat-nav icomat-nav-inline ${isNavOpen ? "is-open" : ""}`}
@@ -374,6 +404,14 @@ function App() {
       </div>
 
       <ChatWidget />
+
+      <CommandPalette
+        open={paletteOpen}
+        onOpen={openPalette}
+        onClose={closePalette}
+        onNavigate={navigate}
+        onToggleTheme={toggleTheme}
+      />
     </>
   );
 }

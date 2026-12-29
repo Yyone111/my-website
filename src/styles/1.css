@@ -839,7 +839,7 @@ body.dark-mode::before {
   --card-bg: rgba(0, 0, 0, 0.3);
   --card-border: rgba(255, 255, 255, 0.1);
   --background-color: #121212;
-  --background-image: url(../img/Man-dark.png); /* 可选深色背景图 */
+  --background-image: url(../img/Man.png); /* 复用现有背景图，避免 404 */
   --blur-intensity: 10px;
   --brightness: 0.5;
 }
@@ -2507,6 +2507,18 @@ body::after {
   border: 0;
   box-shadow: none;
   white-space: nowrap;
+  animation: navDropIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes navDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .icomat-nav-drop-item {
@@ -3599,6 +3611,19 @@ body::after {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transform-origin: bottom right;
+  animation: chatPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chatPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .chat-panel-header {
@@ -14861,24 +14886,7 @@ a:focus-visible,
 
 /* ===== 作品页增强交互 ===== */
 
-/* 卡片入场动画 */
-.project-card-interactive {
-  animation: projectCardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--enter-delay, 0ms);
-}
-
-@keyframes projectCardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* 卡片飞出动画 */
+/* 卡片飞出动画（入场动画由原有的 .project-card-body projectCardEnter 负责） */
 .project-card.is-exiting {
   animation: projectCardExit 0.2s cubic-bezier(0.55, 0, 1, 0.45) both;
   animation-delay: var(--exit-delay, 0ms);
@@ -15368,6 +15376,18 @@ html[data-perf="medium"] .left-div {
   --card_filter: 8px;
 }
 
+/* ===== 技术栈标签 hover ===== */
+.stack-focus-tag {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.stack-focus-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(79, 124, 255, 0.12);
+}
+
 /* ===== 动效准入：新增小动画在 prefers-reduced-motion 下关闭 ===== */
 @media (prefers-reduced-motion: reduce) {
   .project-card-interactive,
@@ -15379,7 +15399,9 @@ html[data-perf="medium"] .left-div {
   .chat-message,
   .contrib-tooltip,
   .modal,
-  .modal-content {
+  .modal-content,
+  .chat-panel,
+  .icomat-nav-drop-panel {
     animation: none !important;
   }
 
@@ -15401,7 +15423,320 @@ html[data-perf="medium"] .left-div {
   .domain:hover,
   .domain:hover img,
   .left-contact-item:hover,
-  .hero-btn:hover .hero-btn-icon {
+  .hero-btn:hover .hero-btn-icon,
+  .stack-focus-tag:hover {
     transform: none !important;
   }
+}
+
+/* ===== 顶部栏操作区：主题切换 + 命令面板 ===== */
+.site-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-top-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.6);
+  color: #4a5a6b;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.site-top-icon-btn .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.site-top-icon-btn:hover {
+  background: #fff;
+  border-color: rgba(79, 124, 255, 0.3);
+  color: #1f3957;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 124, 255, 0.15);
+}
+
+.site-top-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.site-top-cmd-hint {
+  opacity: 0.65;
+}
+
+/* 暗色主题下的顶部栏 */
+[data-theme="dark"] .site-top-name {
+  color: #e6edf7;
+}
+
+[data-theme="dark"] .site-top-icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd6e6;
+}
+
+[data-theme="dark"] .site-top-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(130, 180, 255, 0.4);
+  color: #ffffff;
+}
+
+/* ===== 命令面板 ===== */
+.cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14vh 16px 16px;
+  background: rgba(15, 23, 38, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: cmdOverlayIn 0.18s ease both;
+}
+
+@keyframes cmdOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cmd-panel {
+  width: min(560px, 100%);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  animation: cmdPanelIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cmdPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.cmd-input-icon {
+  display: inline-flex;
+  color: #8b98a7;
+}
+
+.cmd-input-icon .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  color: #1f2937;
+}
+
+.cmd-input::placeholder {
+  color: #9aa6b5;
+}
+
+.cmd-esc {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.04);
+  color: #8b98a7;
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: min(46vh, 360px);
+  overflow-y: auto;
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #2c3a4a;
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.cmd-item.is-active {
+  background: rgba(79, 124, 255, 0.1);
+}
+
+.cmd-item-icon {
+  display: inline-flex;
+  color: #4f7cff;
+}
+
+.cmd-item-icon .ui-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.cmd-item-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cmd-item-hint {
+  flex: none;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #9aa6b5;
+}
+
+.cmd-empty {
+  margin: 0;
+  padding: 22px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #8b98a7;
+}
+
+.cmd-footer {
+  display: flex;
+  gap: 16px;
+  padding: 9px 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(15, 23, 42, 0.02);
+  font-size: 11px;
+  color: #8b98a7;
+}
+
+.cmd-footer kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.8);
+  font-family: inherit;
+  font-size: 10px;
+}
+
+/* 命令面板暗色 */
+[data-theme="dark"] .cmd-panel {
+  background: rgba(22, 31, 47, 0.98);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .cmd-input-row,
+[data-theme="dark"] .cmd-footer {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .cmd-input {
+  color: #e6edf7;
+}
+
+[data-theme="dark"] .cmd-input::placeholder {
+  color: #6f7f95;
+}
+
+[data-theme="dark"] .cmd-item {
+  color: #cbd6e6;
+}
+
+[data-theme="dark"] .cmd-item.is-active {
+  background: rgba(79, 124, 255, 0.22);
+}
+
+[data-theme="dark"] .cmd-footer {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+[data-theme="dark"] .cmd-footer kbd,
+[data-theme="dark"] .cmd-esc {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #9fb0c6;
+}
+
+/* 移动端隐藏 ⌘K 提示 */
+@media (max-width: 640px) {
+  .site-top-cmd-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-overlay,
+  .cmd-panel {
+    animation: none !important;
+  }
+}
+
+/* 低端设备 + 暗色主题：卡片保持深色，不被降级白底覆盖 */
+html[data-perf="low"][data-theme="dark"] .yy-left .profile-card,
+html[data-perf="low"][data-theme="dark"] .now-card,
+html[data-perf="low"][data-theme="dark"] .contact-mail-card,
+html[data-perf="low"][data-theme="dark"] .contact-side-card,
+html[data-perf="low"][data-theme="dark"] .contact-strip,
+html[data-perf="low"][data-theme="dark"] .project-card-body,
+html[data-perf="low"][data-theme="dark"] .site-top-line,
+html[data-perf="low"][data-theme="dark"] .icomat-nav-drop-panel {
+  background: #161f2f;
 }
