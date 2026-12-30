@@ -39,7 +39,19 @@ export default function CommandPalette({
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [toast, setToast] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const toastTimerRef = useRef(0);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 1800);
+  }, []);
+
+  useEffect(() => {
+    return () => window.clearTimeout(toastTimerRef.current);
+  }, []);
 
   // 全局快捷键：⌘K / Ctrl+K 切换，非输入态 "/" 打开，Esc 关闭
   useEffect(() => {
@@ -123,7 +135,14 @@ export default function CommandPalette({
         icon: "email",
         keywords: "email mail 邮箱 复制 contact 联系",
         run: () => {
-          navigator.clipboard?.writeText(EMAIL).catch(() => undefined);
+          if (!navigator.clipboard?.writeText) {
+            showToast("当前环境不支持自动复制");
+            return;
+          }
+          navigator.clipboard
+            .writeText(EMAIL)
+            .then(() => showToast("已复制邮箱"))
+            .catch(() => showToast("复制失败，请手动复制"));
         },
       },
       {
@@ -135,7 +154,7 @@ export default function CommandPalette({
         run: () => window.scrollTo({ top: 0, behavior: "smooth" }),
       },
     ];
-  }, [onNavigate, onToggleTheme]);
+  }, [onNavigate, onToggleTheme, showToast]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -179,82 +198,89 @@ export default function CommandPalette({
     [filtered, activeIndex, runCommand],
   );
 
-  if (!open) return null;
-
   return (
-    <div
-      className="cmd-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="命令面板"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div className="cmd-panel">
-        <div className="cmd-input-row">
-          <span className="cmd-input-icon">
-            <UiIcon name="search" />
-          </span>
-          <input
-            ref={inputRef}
-            className="cmd-input"
-            type="text"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={handleInputKeyDown}
-            placeholder="输入页面或操作，例如：作品 / 主题 / 邮箱"
-            aria-label="搜索命令"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <kbd className="cmd-esc">ESC</kbd>
-        </div>
+    <>
+      {open && (
+        <div
+          className="cmd-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="命令面板"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          <div className="cmd-panel">
+            <div className="cmd-input-row">
+              <span className="cmd-input-icon">
+                <UiIcon name="search" />
+              </span>
+              <input
+                ref={inputRef}
+                className="cmd-input"
+                type="text"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={handleInputKeyDown}
+                placeholder="输入页面或操作，例如：作品 / 主题 / 邮箱"
+                aria-label="搜索命令"
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <kbd className="cmd-esc">ESC</kbd>
+            </div>
 
-        {filtered.length > 0 ? (
-          <ul className="cmd-list" role="listbox" aria-label="可用命令">
-            {filtered.map((cmd, index) => (
-              <li
-                key={cmd.id}
-                role="option"
-                aria-selected={index === activeIndex}
-              >
-                <button
-                  type="button"
-                  className={`cmd-item ${index === activeIndex ? "is-active" : ""}`}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => runCommand(cmd)}
-                >
-                  <span className="cmd-item-icon">
-                    <UiIcon name={cmd.icon} />
-                  </span>
-                  <span className="cmd-item-label">{cmd.label}</span>
-                  {cmd.hint && (
-                    <span className="cmd-item-hint">{cmd.hint}</span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="cmd-empty">
-            没有匹配的命令，试试「作品」「主题」或「邮箱」
-          </p>
-        )}
+            {filtered.length > 0 ? (
+              <ul className="cmd-list" role="listbox" aria-label="可用命令">
+                {filtered.map((cmd, index) => (
+                  <li
+                    key={cmd.id}
+                    role="option"
+                    aria-selected={index === activeIndex}
+                  >
+                    <button
+                      type="button"
+                      className={`cmd-item ${index === activeIndex ? "is-active" : ""}`}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => runCommand(cmd)}
+                    >
+                      <span className="cmd-item-icon">
+                        <UiIcon name={cmd.icon} />
+                      </span>
+                      <span className="cmd-item-label">{cmd.label}</span>
+                      {cmd.hint && (
+                        <span className="cmd-item-hint">{cmd.hint}</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cmd-empty">
+                没有匹配的命令，试试「作品」「主题」或「邮箱」
+              </p>
+            )}
 
-        <div className="cmd-footer">
-          <span>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> 选择
-          </span>
-          <span>
-            <kbd>↵</kbd> 执行
-          </span>
-          <span>
-            <kbd>Esc</kbd> 关闭
-          </span>
+            <div className="cmd-footer">
+              <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> 选择
+              </span>
+              <span>
+                <kbd>↵</kbd> 执行
+              </span>
+              <span>
+                <kbd>Esc</kbd> 关闭
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+      {toast && (
+        <div className="cmd-toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
+    </>
   );
 }

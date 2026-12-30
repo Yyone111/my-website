@@ -12,6 +12,7 @@ import ChatWidget from "./components/ChatWidget";
 import ClickRipple from "./components/ClickRipple";
 import Sidebar from "./components/Sidebar";
 import ScrollProgress from "./components/ScrollProgress";
+import BackToTop from "./components/BackToTop";
 import CommandPalette from "./components/CommandPalette";
 import UiIcon from "./components/UiIcon";
 import useDevicePerformance from "./hooks/useDevicePerformance";
@@ -152,6 +153,12 @@ function App() {
       document.body.style.overflow = "auto";
     };
   }, [isModalOpen]);
+
+  // 路由变化时同步页面标题（便于多标签浏览、书签与历史记录识别）
+  useEffect(() => {
+    const label = labelForRoute(route);
+    document.title = label ? `${label} · ${BRAND_TEXT}` : BRAND_TEXT;
+  }, [route]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -381,6 +388,7 @@ function App() {
         </Suspense>
       )}
       <ScrollProgress />
+      <BackToTop />
       <ClickRipple />
       {perfTier !== "low" && (
         <Suspense fallback={null}>

@@ -27,6 +27,11 @@ function applyTheme(theme: Theme) {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.theme = theme;
   document.body.classList.toggle("dark-mode", theme === "dark");
+  // 同步浏览器地址栏 / 系统 UI 的主题色
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", theme === "dark" ? "#0f1726" : "#f4f7f2");
+  }
 }
 
 /**
