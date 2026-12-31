@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import UiIcon from "../components/UiIcon";
 import PageHeader from "../components/PageHeader";
 import TextScramble from "../components/TextScramble";
 import useCountUp from "../hooks/useCountUp";
 import { SKILL_GROUPS, STACK_FOCUS } from "../data";
 
-// 与作品页封面同一组色调，保持页面间视觉语言一致
+// 与作品页同一组色调，作为每组的刻度色
 const GROUP_TONES = ["#3f6cac", "#2f8f6b", "#9a6a2f"];
 
 interface CountUpLevelProps {
@@ -15,7 +14,7 @@ interface CountUpLevelProps {
 
 /**
  * 技能等级数字滚动
- * 进入视口后才开始滚动，避免首屏之外的卡片提前播完看不到
+ * 进入视口后才开始滚动，避免首屏之外的条目提前播完看不到
  */
 function CountUpLevel({ value }: CountUpLevelProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -47,7 +46,7 @@ function CountUpLevel({ value }: CountUpLevelProps) {
 
 export default function Skills() {
   return (
-    <div className="page-shell">
+    <div className="page-shell skills-page">
       <PageHeader
         kicker="02 — SKILLS"
         title="技能与工具"
@@ -62,7 +61,8 @@ export default function Skills() {
         </div>
       </PageHeader>
 
-      <div className="skill-group-grid">
+      {/* 技能仪表：大编号分组 + 刻度尺，不用卡片 */}
+      <div className="sk-board">
         {SKILL_GROUPS.map((group, groupIndex) => {
           const average = Math.round(
             group.items.reduce((sum, item) => sum + item.level, 0) /
@@ -70,7 +70,7 @@ export default function Skills() {
           );
           return (
             <section
-              className="skill-group-card reveal"
+              className="sk-section reveal"
               style={
                 {
                   "--i": groupIndex + 1,
@@ -79,41 +79,48 @@ export default function Skills() {
               }
               key={group.title}
             >
-              <header className="skill-group-head">
-                <span className="skill-group-icon">
-                  <UiIcon name={group.icon} />
+              <header className="sk-section-head">
+                <span className="sk-section-no" aria-hidden="true">
+                  {String(groupIndex + 1).padStart(2, "0")}
                 </span>
-                <div className="skill-group-heading">
-                  <h3 className="skill-group-title">
+                <div className="sk-section-titles">
+                  <h3 className="sk-section-title">
                     <TextScramble text={group.title} />
                   </h3>
-                  <p className="skill-group-desc">{group.desc}</p>
+                  <p className="sk-section-desc">{group.desc}</p>
                 </div>
-                <span className="skill-group-meta">
-                  {group.items.length} 项 · 均 {average}%
+                <span className="sk-section-avg">
+                  <em>{average}</em>
+                  <span>平均</span>
                 </span>
               </header>
-              <ul className="skill-detail-list">
-                {group.items.map((item, index) => (
-                  <li
-                    className="skill-detail-item"
-                    key={item.name}
-                    style={{ "--order": index } as CSSProperties}
-                  >
-                    <div className="skill-detail-head">
-                      <span className="skill-detail-name">{item.name}</span>
-                      <span className="skill-detail-note">{item.note}</span>
-                      <span className="skill-detail-level">
+
+              <ul className="sk-rows">
+                {group.items.map((item) => (
+                  <li className="sk-row" key={item.name}>
+                    <div className="sk-row-top">
+                      <span className="sk-row-name">{item.name}</span>
+                      <span className="sk-row-note">{item.note}</span>
+                      <span className="sk-row-level">
                         <CountUpLevel value={item.level} />
+                        <small>%</small>
                       </span>
                     </div>
-                    <div className="skill-detail-bar">
+                    <div
+                      className="sk-ruler"
+                      role="img"
+                      aria-label={`${item.name} 自评 ${item.level}%`}
+                    >
                       <span
+                        className="sk-ruler-fill"
                         style={
-                          {
-                            width: `${item.level}%`,
-                            "--progress": `${item.level}%`,
-                          } as CSSProperties
+                          { width: `${item.level}%` } as CSSProperties
+                        }
+                      />
+                      <span
+                        className="sk-ruler-mark"
+                        style={
+                          { left: `${item.level}%` } as CSSProperties
                         }
                       />
                     </div>
@@ -125,29 +132,25 @@ export default function Skills() {
         })}
       </div>
 
+      {/* 刻度说明：页脚式注释 */}
       <section
-        className="function-card skill-legend-card reveal"
+        className="sk-legend reveal"
         style={{ "--i": 4 } as CSSProperties}
       >
-        <header className="skill-legend-head">
-          <h3 className="skill-legend-title">怎么理解这些数字</h3>
-          <p className="skill-legend-sub">
-            百分比只代表熟悉程度，不代表能力边界。
-          </p>
-        </header>
-        <div className="skill-legend">
-          <div className="skill-legend-item">
+        <span className="sk-legend-title">刻度说明</span>
+        <div className="sk-legend-list">
+          <span className="sk-legend-item">
             <strong>70 - 79</strong>
-            <span>能独立完成常见需求，遇到边界问题需要查证。</span>
-          </div>
-          <div className="skill-legend-item">
+            能独立完成常见需求，边界问题需查证。
+          </span>
+          <span className="sk-legend-item">
             <strong>80 - 89</strong>
-            <span>熟悉生态与最佳实践，能给出方案并解释取舍。</span>
-          </div>
-          <div className="skill-legend-item">
+            熟悉生态与最佳实践，能讲清方案取舍。
+          </span>
+          <span className="sk-legend-item">
             <strong>90 +</strong>
-            <span>能处理疑难问题，也能把经验沉淀成规范。</span>
-          </div>
+            能处理疑难问题，也能沉淀成规范。
+          </span>
         </div>
       </section>
     </div>
