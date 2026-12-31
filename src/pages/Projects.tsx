@@ -13,6 +13,17 @@ export default function Projects() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const tiltRef = useTiltCards();
   const gridRef = useRef<HTMLDivElement>(null);
+  // 切换筛选的延时器 / 涟漪定时器，卸载时统一清理，避免泄漏与卸载后 setState
+  const transitionTimerRef = useRef(0);
+  const rippleTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(transitionTimerRef.current);
+      rippleTimersRef.current.forEach((id) => window.clearTimeout(id));
+      rippleTimersRef.current = [];
+    };
+  }, []);
 
   const categories = useMemo(
     () => [ALL, ...Array.from(new Set(PROJECTS.map((p) => p.category)))],
@@ -40,8 +51,9 @@ export default function Projects() {
         card.classList.add("is-exiting");
       });
 
-      // 等待飞出动画完成后切换
-      setTimeout(() => {
+      // 等待飞出动画完成后切换（先清掉上一轮未执行的定时器）
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = window.setTimeout(() => {
         setActive(category);
         setIsTransitioning(false);
       }, 200);
@@ -103,7 +115,13 @@ export default function Projects() {
       card.appendChild(ripple);
 
       // 动画结束后移除
-      setTimeout(() => ripple.remove(), 600);
+      const timerId = window.setTimeout(() => {
+        ripple.remove();
+        rippleTimersRef.current = rippleTimersRef.current.filter(
+          (id) => id !== timerId,
+        );
+      }, 600);
+      rippleTimersRef.current.push(timerId);
     };
 
     grid.addEventListener("pointermove", handlePointerMove, { passive: true });

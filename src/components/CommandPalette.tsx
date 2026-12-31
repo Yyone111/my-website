@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import UiIcon from "./UiIcon";
+import useFocusTrap from "../hooks/useFocusTrap";
 import { NAV_ITEMS } from "../data";
 
 /**
@@ -42,6 +43,8 @@ export default function CommandPalette({
   const [toast, setToast] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef(0);
+  // 焦点陷阱：Tab 循环留在面板内，关闭时把焦点还给触发元素
+  const trapRef = useFocusTrap(open);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -210,7 +213,7 @@ export default function CommandPalette({
             if (event.target === event.currentTarget) onClose();
           }}
         >
-          <div className="cmd-panel">
+          <div className="cmd-panel" ref={trapRef}>
             <div className="cmd-input-row">
               <span className="cmd-input-icon">
                 <UiIcon name="search" />
